@@ -15,7 +15,6 @@ import static com.pedropathing.ivy.commands.Commands.*;
 import static com.pedropathing.ivy.groups.Groups.*;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.pedropathing.paths.interpolator.Interpolator;
@@ -27,12 +26,11 @@ import org.firstinspires.ftc.teamcode.controllers.IntakeTransferController;
 import static org.firstinspires.ftc.teamcode.Config.*;
 import org.firstinspires.ftc.teamcode.controllers.OuttakeController;
 import org.firstinspires.ftc.teamcode.controllers.AutoAimController;
-@Disabled
 @Autonomous(name = "Auto5", group = "Autonomous")
 public class Auto5 extends LinearOpMode {
 
-    private static final long AIM_MS = 700;
-    private static final long SHOT_FINISH_MS = 750;
+    private static final long AIM_MS = 400;
+    private static final long SHOT_FINISH_MS = 250;
     private static final double SETTLE_DISTANCE_IN = 1.5;
     private static final long SETTLE_TIMEOUT_MS = 1500;
     private final ElapsedTime settleTimer = new ElapsedTime();
@@ -84,18 +82,26 @@ public class Auto5 extends LinearOpMode {
                 waitUntil(() -> follower.distanceToEndpoint() < SETTLE_DISTANCE_IN || settleTimer.milliseconds() > SETTLE_TIMEOUT_MS),
                 instant(() -> shouldAutoAim = true),
                 waitMs(AIM_MS),
-                repeat(sequential(
-                        instant(shooter::openGate),
-                        waitMs(AutoShooter.SHOT_OPEN_MS),
-                        instant(shooter::closeGate),
-                        waitMs(AutoShooter.SHOT_GAP_MS)
-                ), Math.max(1, AutoShooter.GATE_OPENS_PER_SHOOT)),
+                gateShots(),
                 waitMs(SHOT_FINISH_MS),
                 instant(() -> {
                     shouldAutoAim = false;
                     currentTargetHive = null;
                 })
         );
+    }
+
+    private Command gateShots() {
+        int opens = Math.max(1, AutoShooter.GATE_OPENS_PER_SHOOT);
+        Command[] steps = new Command[opens * 3 + (opens - 1)];
+        int i = 0;
+        for (int n = 0; n < opens; n++) {
+            if (n > 0) steps[i++] = waitMs(AutoShooter.SHOT_GAP_MS);
+            steps[i++] = instant(shooter::openGate);
+            steps[i++] = waitMs(AutoShooter.SHOT_OPEN_MS);
+            steps[i++] = instant(shooter::closeGate);
+        }
+        return sequential(steps);
     }
 
     @Override
