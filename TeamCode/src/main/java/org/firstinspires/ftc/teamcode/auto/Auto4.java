@@ -14,6 +14,8 @@ import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.*;
 import static com.pedropathing.ivy.groups.Groups.*;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+import com.bylazar.telemetry.Plugin;
+import com.bylazar.telemetry.TelemetryManager;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -45,6 +47,7 @@ public class Auto4 extends LinearOpMode {
     private IntakeTransferController intakeTransferController;
     private OuttakeController outtakeController;
     private AutoShooter shooter;
+    private final TelemetryManager panels = Plugin.INSTANCE.getManager();
     private AutoAimController autoAimController;
     private Alliance.Hive currentTargetHive = null;
     private boolean shouldAutoAim = false;
@@ -61,12 +64,10 @@ public class Auto4 extends LinearOpMode {
     private final Pose start = poseFactory.of(85.3292, 5.1915, 90);
     private final Pose waitThenShootPreloadsBackCell = poseFactory.of(80, 9.9471, -90);
     private final Pose waitThenShootPreloadsBackCellSegment1Target = poseFactory.of(84, 57, 0);
-    private final Pose waitForUsThenWallFlower = poseFactory.of(114, 95.1221, 1.9228);
+    private final Pose waitForUsThenWallFlower = poseFactory.of(114, 95.1221, 0);
     private final Pose waitForUsThenWallFlowerControl1 = poseFactory.of(141.5, 18.5227, 0);
     private final Pose waitForUsThenWallFlowerSegment1Target = poseFactory.of(140.15, 96, 0);
     private final Pose pushFlower = poseFactory.of(134, 95, 6.9952);
-    private final Pose backOffFlower = poseFactory.of(123.988, 95.0042, 0);
-    private final Pose pushFlowerAgain = poseFactory.of(130.0976, 94.6899, 0);
     private final Pose pushFlowerSegment1Target = poseFactory.of(140.15, 96, 0);
     private final Pose shootFrontCell = poseFactory.of(87, 139, 90);
     private final Pose shootFrontCellSegment1Target = poseFactory.of(87, 87, 0);
@@ -96,8 +97,6 @@ public class Auto4 extends LinearOpMode {
                 waitMs(200),
                 follow(follower, pushFlower()),
                 waitMs(1500),
-                follow(follower, backOffFlower()),
-                follow(follower, pushFlowerAgain()),
                 instant(() -> {
                     currentTargetHive = FRONT_CELL;
                     shooter.clearBaseVelocity();
@@ -175,6 +174,8 @@ public class Auto4 extends LinearOpMode {
                     ManualDrive.driveOrHold(follower, new DrivePowers(0, 0, autoAimController.rotation));
                 }
 
+                panels.addData("target flywheel velocity", shooter.targetVelocity());
+                panels.addData("current flywheel velocity", shooter.currentVelocity());
                 telemetry.addData("auto time", autoTimer.seconds());
                 telemetry.addData("auto aim rotation", autoAimController.rotation);
                 telemetry.addData("x", robot.x());
@@ -186,7 +187,7 @@ public class Auto4 extends LinearOpMode {
                     telemetry.addData("Path number", follower.pathIndex());
                 }
 
-                telemetry.update();
+                panels.update(telemetry);
             }
 
         } finally {
@@ -206,16 +207,8 @@ public class Auto4 extends LinearOpMode {
         return line(waitForUsThenWallFlower, pushFlower).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(pushFlowerSegment1Target))).with(Constants.foresightConfig.maxPathSpeed.at(0.7));
     }
 
-    public Path backOffFlower() {
-        return line(pushFlower, backOffFlower).reverseTangent();
-    }
-
-    public Path pushFlowerAgain() {
-        return line(backOffFlower, pushFlowerAgain).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(pushFlowerSegment1Target))).with(Constants.foresightConfig.maxPathSpeed.at(0.7));
-    }
-
     public Path shootFrontCell() {
-        return line(pushFlowerAgain, shootFrontCell).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(shootFrontCellSegment1Target).reverse()));
+        return line(pushFlower, shootFrontCell).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(shootFrontCellSegment1Target).reverse()));
     }
 
     public Path waitForUsThenPark() {

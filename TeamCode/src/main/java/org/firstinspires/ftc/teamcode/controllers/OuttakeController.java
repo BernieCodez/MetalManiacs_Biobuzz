@@ -16,16 +16,16 @@ import java.util.ArrayList;
 @Configurable
 public class OuttakeController {
 //    public static double TELEOP_FLYWHEEL_VELOCITY = 1150;
-    public double targetVelocity = 1125;
+    public double targetVelocity = 1100;
 
-    public static double TELEOP_SHOT_OPEN_MS = 1400;
+    public static double TELEOP_SHOT_OPEN_MS = 1500;
     public static double TELEOP_SHOT_GAP_MS = 400;
     public static int TELEOP_SHOTS_PER_PRESS = 1;
     public static boolean TELEOP_NECTAR_GATE_ONLY = false;
-    public static boolean TELEOP_RAMP_ENABLED = true;
+    public static boolean TELEOP_RAMP_ENABLED = false;
     public static double TELEOP_RAMP_START_MS = 30;
     public static double TELEOP_RAMP_DURATION_MS = 5000;
-    public static double TELEOP_RAMP_AMOUNT = 125;//originally 300 | 150
+    public static double TELEOP_RAMP_AMOUNT = 300;//originally 300 | 150
 
     public enum ShotPhase { IDLE, OPEN, GAP }
 

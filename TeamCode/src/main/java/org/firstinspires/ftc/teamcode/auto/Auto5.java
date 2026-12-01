@@ -14,6 +14,8 @@ import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.*;
 import static com.pedropathing.ivy.groups.Groups.*;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+import com.bylazar.telemetry.Plugin;
+import com.bylazar.telemetry.TelemetryManager;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -40,6 +42,7 @@ public class Auto5 extends LinearOpMode {
     private IntakeTransferController intakeTransferController;
     private OuttakeController outtakeController;
     private AutoShooter shooter;
+    private final TelemetryManager panels = Plugin.INSTANCE.getManager();
     private AutoAimController autoAimController;
     private Alliance.Hive currentTargetHive = null;
     private boolean shouldAutoAim = false;
@@ -137,6 +140,8 @@ public class Auto5 extends LinearOpMode {
                     ManualDrive.driveOrHold(follower, new DrivePowers(0, 0, autoAimController.rotation));
                 }
 
+                panels.addData("target flywheel velocity", shooter.targetVelocity());
+                panels.addData("current flywheel velocity", shooter.currentVelocity());
                 telemetry.addData("auto time", autoTimer.seconds());
                 telemetry.addData("auto aim rotation", autoAimController.rotation);
                 telemetry.addData("x", robot.x());
@@ -148,7 +153,7 @@ public class Auto5 extends LinearOpMode {
                     telemetry.addData("Path number", follower.pathIndex());
                 }
 
-                telemetry.update();
+                panels.update(telemetry);
             }
 
         } finally {

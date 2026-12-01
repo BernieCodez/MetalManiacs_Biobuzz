@@ -12,7 +12,7 @@ public class AutoShooter {
     public static long SHOT_GAP_MS = 400;
     public static int GATE_OPENS_PER_SHOOT = 1;
     public static boolean NECTAR_GATE_ONLY = false;
-    public static double SHOT_FLYWHEEL_VELOCITY = 1102;
+    public static double SHOT_FLYWHEEL_VELOCITY = 1101;
     public static boolean RAMP_ENABLED = false;
     public static double RAMP_START_MS = 30;
     public static double RAMP_DURATION_MS = 5000;
@@ -70,6 +70,7 @@ public class AutoShooter {
         outtake.flywheel.update();
     }
 
+    public double currentVelocity(){return outtake.flywheel.getVelocity();}
     public double getRightVelocity(){return outtake.flywheel.getRightVelocity();}
     public double getLeftVelocity(){return outtake.flywheel.getLeftVelocity();}
 }
