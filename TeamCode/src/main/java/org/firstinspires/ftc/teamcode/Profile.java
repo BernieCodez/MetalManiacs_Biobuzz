@@ -9,7 +9,8 @@ public class Profile {
     public Button INTAKE_FORWARD = Button.RIGHT_BUMPER;
     public Button INTAKE_REVERSE = Button.LEFT_BUMPER;
     public Button TOGGLE_AUTOAIM = Button.A; //cross
-    public Button INTAKE_FLOWER_TOGGLE = Button.B; //circle
+    public Button TURN_180 = Button.B; //circle
+    public Trigger INTAKE_FLOWER_TOGGLE = Trigger.LEFT_TRIGGER; //circle
     public Button TOGGLE_SPEED = Button.DPAD_LEFT;
     public Button TO_CLOSEST_RADIUS = Button.DPAD_DOWN;
 

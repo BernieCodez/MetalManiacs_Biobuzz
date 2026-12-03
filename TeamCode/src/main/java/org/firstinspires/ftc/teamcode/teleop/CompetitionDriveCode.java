@@ -123,6 +123,19 @@ public class CompetitionDriveCode extends OpMode {
         activeHive = getTargetHive(alliance, robot);
         autoAim.update(activeHive, robot);//autoaim must update before outtake because it fetches limelight info!
 
+        // TURN 180
+        if (driver.wasJustPressed(user.TURN_180)) {
+
+            Pose currentPose = follower.pose();
+
+            Pose targetPose = new Pose(
+                    currentPose.x(),
+                    currentPose.y(),
+                    currentPose.heading() + Math.PI
+            );
+
+            follower.hold(targetPose);
+        }
         //OUTTAKE
         if (driver.isDown(user.FIRE)){
             outtake.startBurst();
@@ -138,9 +151,11 @@ public class CompetitionDriveCode extends OpMode {
         }
         intakeTransfer.update();
 
-        //FLOWER INTAKE
-        if (driver.wasJustPressed(user.INTAKE_FLOWER_TOGGLE)){
-            intakeTransfer.toggleFlowerIntake();
+        // FLOWER INTAKE
+        if (driver.isDown(user.INTAKE_FLOWER_TOGGLE)) {
+            intakeTransfer.flowerIntakeDown();
+        } else {
+            intakeTransfer.flowerIntakeUp();
         }
 
         //DRIVE TRAIN
