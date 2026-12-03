@@ -58,7 +58,8 @@ public class CompetitionDriveCode extends OpMode {
     public LED prism;
     public Profile user;
     private double fieldCentricHeadingOffset = 0;
-    public double speedMultiplier = 1;
+    public double driveSpeedMultiplier = 1;
+    public double turnSpeedMultiplier = 0.75;
     public boolean overrideDriver = false;
 
     public double odometryMultiplier = 1.152;
@@ -168,12 +169,12 @@ public class CompetitionDriveCode extends OpMode {
             overrideDriver = true;
         }
         if (driver.wasJustPressed(user.TOGGLE_SPEED)){
-            speedMultiplier = speedMultiplier == 1 ? 0.5 : 1;
+            driveSpeedMultiplier = driveSpeedMultiplier == 1 ? 0.5 : 1;
         }
         double exponent = 3;
-        double rotation = shouldAutoAim ? autoAim.rotation : RumbleGamepad.exponentialInput(-driver.rightX(), exponent) * speedMultiplier;
-        double strafe = RumbleGamepad.exponentialInput(-driver.leftX(), exponent) * speedMultiplier;
-        double throttle = RumbleGamepad.exponentialInput(driver.leftY(), exponent) * speedMultiplier;
+        double rotation = shouldAutoAim ? autoAim.rotation : RumbleGamepad.exponentialInput(-driver.rightX(), exponent) * turnSpeedMultiplier;
+        double strafe = RumbleGamepad.exponentialInput(-driver.leftX(), exponent) * driveSpeedMultiplier;
+        double throttle = RumbleGamepad.exponentialInput(driver.leftY(), exponent) * driveSpeedMultiplier;
         if (fieldCentric){
             powers = ManualDrive.fieldCentric(
                     throttle,
@@ -200,7 +201,7 @@ public class CompetitionDriveCode extends OpMode {
         telemetry.addData("Field Centric", fieldCentric);
         String allianceName = alliance == Alliance.BLUE ? "Blue" : "Red";
         telemetry.addData("Alliance", allianceName);
-        String speedMode = speedMultiplier == 1 ? "Fast" : "Slow";
+        String speedMode = driveSpeedMultiplier == 1 ? "Fast" : "Slow";
         telemetry.addData("Speed",speedMode);
 //        telemetry.addData("Right Wedge Positions", intakeTransfer.flowerIntake.getRightPosition());
 //        telemetry.addData("Left Wedge Positions", intakeTransfer.flowerIntake.getLeftPosition());
