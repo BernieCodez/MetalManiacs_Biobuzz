@@ -38,12 +38,13 @@ public class AutoAimController {
         if(limelight.tVisible){
             usingLimelight = true;
             //correct calculated localized target angle with limelight calculated angle
-            headingError = normalizeAngle(headingError - limelight.getBestTX(activeHive)); //USE + IF THE ROBOT ENDS UP SPINNING THE OPPOSITE WAY WHEN IT SEES AN APRIL TAG
-            if (Math.abs(headingError) < AUTOAIM_DEADBAND) {
-                headingError = 0;
-            }
+            headingError = normalizeAngle(-limelight.tx); //USE + IF THE ROBOT ENDS UP SPINNING THE OPPOSITE WAY WHEN IT SEES AN APRIL TAG
         }else{
             usingLimelight = false;
+        }
+
+        if (Math.abs(headingError) < AUTOAIM_DEADBAND) {
+            headingError = 0;
         }
 
         //tell the robot body where to go

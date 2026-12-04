@@ -58,15 +58,16 @@ public class Auto3 extends LinearOpMode {
     private final Pose start = poseFactory.of(87.289, 140.3444, 89.69);
     private final Pose shootOne = poseFactory.of(87, 139, 90);
     private final Pose shootOneSegment1Target = poseFactory.of(87, 87, 0);
-    private final Pose approachFlowerPollen = poseFactory.of(96, 26.392, -90);
-    private final Pose approachFlowerPollenControl1 = poseFactory.of(130, 120, 0);
-    private final Pose approachFlowerPollenControl2 = poseFactory.of(135, 30, 0);
-    private final Pose approachFlowerPollenSegment1Target = poseFactory.of(96, 18, 0);
-    private final Pose pickUpFlowerPollen = poseFactory.of(95.3723, 4, -90);
-    private final Pose pickUpFlowerPollenSegment1Target = poseFactory.of(95, 1, 0);
-    private final Pose shootTwo = poseFactory.of(87, 139, 90);
-    private final Pose shootTwoControl1 = poseFactory.of(129.5497, 83.5041, 0);
-    private final Pose shootTwoSegment1Target = poseFactory.of(87, 87, 0);
+    private final Pose faceGarden = poseFactory.of(141, 128, 90);
+    private final Pose faceGardenControl1 = poseFactory.of(113.3363, 123.0206, 0);
+    private final Pose pickUpGarden = poseFactory.of(141, 136, 90);
+    private final Pose faceFlower = poseFactory.of(114, 95.1221, 0);
+    private final Pose faceFlowerSegment1Target = poseFactory.of(140.15, 96, 0);
+    private final Pose pushFlower = poseFactory.of(134, 95, 6.9952);
+    private final Pose pushFlowerSegment1Target = poseFactory.of(140.15, 96, 0);
+    private final Pose backOffFlower = poseFactory.of(123.988, 95.0042, 0);
+    private final Pose shootThree = poseFactory.of(87, 139, 90);
+    private final Pose shootThreeSegment1Target = poseFactory.of(87, 87, 0);
     private final Pose parkAtEnd = poseFactory.of(133.2291, 45.8434, 180);
     private final Pose parkAtEndSegment1Start = poseFactory.of(133.2291, 45.8434, 180);
     private final Pose parkAtEndSegment1End = poseFactory.of(133.2291, 45.8434, 180);
@@ -82,17 +83,28 @@ public class Auto3 extends LinearOpMode {
                 }),
                 waitMs(3000),
                 aimAndShoot(),
-                follow(follower, approachFlowerPollen()),
-                instant(() -> intakeTransferController.flowerIntakeDown()),
-                waitMs(300),
-                follow(follower, pickUpFlowerPollen()),
-                waitMs(1500),
-                sequential(
-                        waitMs(800),
-                        instant(() -> intakeTransferController.flowerIntakeUp())
+                parallel(
+                        follow(follower, faceGarden()),
+                        instant(() -> intakeTransferController.flowerIntakeDown())
                 ),
+                follow(follower, pickUpGarden()),
+                follow(follower, backupGarden()),
+                waitMs(250),
+                follow(follower, pickUpAgainGarden()),
+                waitMs(500),
+                follow(follower, faceFlower()),
+                waitMs(200),
+                follow(follower, pushFlower()),
+                waitMs(1500),
+                follow(follower, backOffFlower()),
                 instant(() -> currentTargetHive = FRONT_CELL),
-                follow(follower, shootTwo()),
+                parallel(
+                        follow(follower, shootThree()),
+                        sequential(
+                                waitMs(800),
+                                instant(() -> intakeTransferController.flowerIntakeUp())
+                        )
+                ),
                 waitMs(250),
                 aimAndShoot(),
                 follow(follower, parkAtEnd())
@@ -185,19 +197,39 @@ public class Auto3 extends LinearOpMode {
         return line(start, shootOne).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(shootOneSegment1Target).reverse()));
     }
 
-    public Path approachFlowerPollen() {
-        return curve(shootOne, approachFlowerPollenControl1, approachFlowerPollenControl2, approachFlowerPollen).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(approachFlowerPollenSegment1Target)));
+    public Path faceGarden() {
+        return curve(shootOne, faceGardenControl1, faceGarden).linear(shootOne, faceGarden);
     }
 
-    public Path pickUpFlowerPollen() {
-        return line(approachFlowerPollen, pickUpFlowerPollen).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(pickUpFlowerPollenSegment1Target))).with(Constants.foresightConfig.maxPathSpeed.at(0.7));
+    public Path pickUpGarden() {
+        return line(faceGarden, pickUpGarden).constant(pickUpGarden);
     }
 
-    public Path shootTwo() {
-        return curve(pickUpFlowerPollen, shootTwoControl1, shootTwo).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(shootTwoSegment1Target).reverse()));
+    public Path backupGarden() {
+        return line(pickUpGarden, faceGarden).constant(pickUpGarden);
+    }
+
+    public Path pickUpAgainGarden() {
+        return line(faceGarden, pickUpGarden).constant(pickUpGarden);
+    }
+
+    public Path faceFlower() {
+        return line(pickUpGarden, faceFlower).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(faceFlowerSegment1Target)));
+    }
+
+    public Path pushFlower() {
+        return line(faceFlower, pushFlower).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(pushFlowerSegment1Target))).with(Constants.foresightConfig.maxPathSpeed.at(0.7));
+    }
+
+    public Path backOffFlower() {
+        return line(pushFlower, backOffFlower).reverseTangent();
+    }
+
+    public Path shootThree() {
+        return line(backOffFlower, shootThree).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(shootThreeSegment1Target).reverse()));
     }
 
     public Path parkAtEnd() {
-        return line(shootTwo, parkAtEnd).heading(Interpolator.piecewise().until(1, Interpolator.linear(parkAtEndSegment1Start, parkAtEndSegment1End)));
+        return line(shootThree, parkAtEnd).heading(Interpolator.piecewise().until(1, Interpolator.linear(parkAtEndSegment1Start, parkAtEndSegment1End)));
     }
 }

@@ -39,7 +39,6 @@ public class Auto4 extends LinearOpMode {
     private final ElapsedTime settleTimer = new ElapsedTime();
 
     private static final long WAIT_BEFORE_PRELOAD_MS = 3250;
-    private final long WAIT_BEFORE_WALL_FLOWER_MS = currentAlliance == Alliance.RED ? 2000 : 1750;
     private static final long WAIT_BEFORE_PARK_MS = 0;
 
     private Follower follower;
@@ -54,7 +53,6 @@ public class Auto4 extends LinearOpMode {
 
     private final Alliance alliance = currentAlliance;
 
-    private final Alliance.Hive FRONT_CELL = alliance.TOP;
     private final Alliance.Hive REAR_CELL = alliance.BOTTOM;
 
     private final PoseFactory poseFactory = alliance == Alliance.BLUE
@@ -64,17 +62,15 @@ public class Auto4 extends LinearOpMode {
     private final Pose start = poseFactory.of(85.3292, 5.1915, 90);
     private final Pose waitThenShootPreloadsBackCell = poseFactory.of(80, 9.9471, -90);
     private final Pose waitThenShootPreloadsBackCellSegment1Target = poseFactory.of(84, 57, 0);
-    private final Pose waitForUsThenWallFlower = poseFactory.of(114, 95.1221, 0);
-    private final Pose waitForUsThenWallFlowerControl1 = poseFactory.of(141.5, 18.5227, 0);
-    private final Pose waitForUsThenWallFlowerSegment1Target = poseFactory.of(140.15, 96, 0);
-    private final Pose pushFlower = poseFactory.of(134, 95, 6.9952);
-    private final Pose pushFlowerSegment1Target = poseFactory.of(140.15, 96, 0);
-    private final Pose shootFrontCell = poseFactory.of(87, 139, 90);
-    private final Pose shootFrontCellSegment1Target = poseFactory.of(87, 87, 0);
-    private final Pose waitForUsThenPark = poseFactory.of(133.6, 26, -86.3588);
-    private final Pose waitForUsThenParkControl1 = poseFactory.of(141.5, 141.5, 0);
-    private final Pose waitForUsThenParkControl2 = poseFactory.of(129.6838, 84.2613, 0);
-    private final Pose waitForUsThenParkSegment1Target = poseFactory.of(135, 4, 0);
+    private final Pose approachFlowerPollen = poseFactory.of(96, 26.392, -90);
+    private final Pose approachFlowerPollenSegment1Target = poseFactory.of(96, 18, 0);
+    private final Pose pickUpFlowerPollen = poseFactory.of(95.3723, 5, -90);
+    private final Pose pickUpFlowerPollenSegment1Target = poseFactory.of(95, 1, 0);
+    private final Pose shootBackCell = poseFactory.of(80, 9.9471, -90);
+    private final Pose shootBackCellControl1 = poseFactory.of(90.5256, 14.8378, 0);
+    private final Pose shootBackCellSegment1Target = poseFactory.of(84, 57, 0);
+    private final Pose waitForUsThenPark = poseFactory.of(133.6, 26, 180);
+    private final Pose waitForUsThenParkSegment1Heading = poseFactory.of(133.6, 26, 180);
 
     public Command autoRoutine() {
         return sequential(
@@ -91,20 +87,18 @@ public class Auto4 extends LinearOpMode {
                 follow(follower, waitThenShootPreloadsBackCell()),
                 waitMs(1100),
                 aimAndShoot(),
-                waitMs(WAIT_BEFORE_WALL_FLOWER_MS),
+                follow(follower, approachFlowerPollen()),
                 instant(() -> intakeTransferController.flowerIntakeDown()),
-                follow(follower, waitForUsThenWallFlower()),
-                waitMs(200),
-                follow(follower, pushFlower()),
+                waitMs(300),
+                follow(follower, pickUpFlowerPollen()),
                 waitMs(1500),
-                instant(() -> {
-                    currentTargetHive = FRONT_CELL;
-                    shooter.clearBaseVelocity();
-                }),
-                follow(follower, shootFrontCell()),
-                sequential(
-                        waitMs(800),
-                        instant(() -> intakeTransferController.flowerIntakeUp())
+                instant(() -> currentTargetHive = REAR_CELL),
+                parallel(
+                        follow(follower, shootBackCell()),
+                        sequential(
+                                waitMs(800),
+                                instant(() -> intakeTransferController.flowerIntakeUp())
+                        )
                 ),
                 waitMs(250),
                 aimAndShoot(),
@@ -199,19 +193,19 @@ public class Auto4 extends LinearOpMode {
         return line(start, waitThenShootPreloadsBackCell).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(waitThenShootPreloadsBackCellSegment1Target).reverse()));
     }
 
-    public Path waitForUsThenWallFlower() {
-        return curve(waitThenShootPreloadsBackCell, waitForUsThenWallFlowerControl1, waitForUsThenWallFlower).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(waitForUsThenWallFlowerSegment1Target)));
+    public Path approachFlowerPollen() {
+        return line(waitThenShootPreloadsBackCell, approachFlowerPollen).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(approachFlowerPollenSegment1Target)));
     }
 
-    public Path pushFlower() {
-        return line(waitForUsThenWallFlower, pushFlower).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(pushFlowerSegment1Target))).with(Constants.foresightConfig.maxPathSpeed.at(0.7));
+    public Path pickUpFlowerPollen() {
+        return line(approachFlowerPollen, pickUpFlowerPollen).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(pickUpFlowerPollenSegment1Target))).with(Constants.foresightConfig.maxPathSpeed.at(0.7));
     }
 
-    public Path shootFrontCell() {
-        return line(pushFlower, shootFrontCell).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(shootFrontCellSegment1Target).reverse()));
+    public Path shootBackCell() {
+        return curve(pickUpFlowerPollen, shootBackCellControl1, shootBackCell).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(shootBackCellSegment1Target).reverse()));
     }
 
     public Path waitForUsThenPark() {
-        return curve(shootFrontCell, waitForUsThenParkControl1, waitForUsThenParkControl2, waitForUsThenPark).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(waitForUsThenParkSegment1Target)));
+        return line(shootBackCell, waitForUsThenPark).heading(Interpolator.piecewise().until(1, Interpolator.constant(waitForUsThenParkSegment1Heading)));
     }
 }

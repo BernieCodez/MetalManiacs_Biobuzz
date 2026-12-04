@@ -36,7 +36,7 @@ public class Auto1 extends LinearOpMode {
     private static final long SHOT_FINISH_MS = 250;
     private static final double SETTLE_DISTANCE_IN = 1.5;
     private static final long SETTLE_TIMEOUT_MS = 1500;
-    private static final double REAR_SHOT_FLYWHEEL_VELOCITY = 1081;
+    private static final double REAR_SHOT_FLYWHEEL_VELOCITY = 1078;
     private final ElapsedTime settleTimer = new ElapsedTime();
 
     private Follower follower;
@@ -61,19 +61,18 @@ public class Auto1 extends LinearOpMode {
     private final Pose start = poseFactory.of(87.289, 140.3444, 89.69);
     private final Pose shootOne = poseFactory.of(87, 139, 90);
     private final Pose shootOneSegment1Target = poseFactory.of(87, 87, 0);
-    private final Pose point2 = poseFactory.of(114, 95.1221, 0);
+    private final Pose point2 = poseFactory.of(114, 95.1221, 1.9228);
     private final Pose point2Segment1Target = poseFactory.of(140.15, 96, 0);
-    private final Pose point3 = poseFactory.of(134, 95, 6.9952);
-    private final Pose point3Segment1Target = poseFactory.of(140.15, 96, 0);
-    private final Pose shootTwo = poseFactory.of(80, 9.9471, -90);
+    private final Pose point3 = poseFactory.of(134.5, 95, 0);
+    private final Pose point3Segment1Target = poseFactory.of(140.15, 95, 0);
+    private final Pose shootTwo = poseFactory.of(83, 8, -92.3373);
     private final Pose shootTwoControl1 = poseFactory.of(114.9576, 28.3121, 0);
-    private final Pose shootTwoSegment1Target = poseFactory.of(84, 57, 0);
-    private final Pose approachFlowerPollen = poseFactory.of(96, 26.392, -90);
+    private final Pose shootTwoSegment1Target = poseFactory.of(87, 57, 0);
+    private final Pose approachFlowerPollen = poseFactory.of(95.5, 24, -85.2364);
     private final Pose approachFlowerPollenSegment1Target = poseFactory.of(96, 18, 0);
-    private final Pose pickUpFlowerPollen = poseFactory.of(95.3723, 4, -90);
-    private final Pose pickUpFlowerPollenSegment1Target = poseFactory.of(95, 1, 0);
-    private final Pose shootThree = poseFactory.of(80, 9.9471, -90);
-    private final Pose shootThreeControl1 = poseFactory.of(90.5256, 14.8378, 0);
+    private final Pose pickUpFlowerPollen = poseFactory.of(95.5, 4.2, -92.3264);
+    private final Pose pickUpFlowerPollenSegment1Target = poseFactory.of(95.37, 1, 0);
+    private final Pose shootThree = poseFactory.of(83, 8, -88.8309);
     private final Pose shootThreeSegment1Target = poseFactory.of(84, 57, 0);
     private final Pose parkAtEnd = poseFactory.of(133.2291, 45.8434, 180);
     private final Pose parkAtEndSegment1Start = poseFactory.of(133.2291, 45.8434, 180);
@@ -91,7 +90,7 @@ public class Auto1 extends LinearOpMode {
                 waitMs(3000),
                 aimAndShoot(),
                 sequential(
-                        waitMs(300),
+                        waitMs(400),
                         instant(() -> intakeTransferController.flowerIntakeDown())
                 ),
                 follow(follower, faceFlower()),
@@ -102,11 +101,11 @@ public class Auto1 extends LinearOpMode {
                     currentTargetHive = REAR_CELL;
                     shooter.setBaseVelocity(REAR_SHOT_FLYWHEEL_VELOCITY);
                 }),
-                follow(follower, shootTwo()),
                 sequential(
                         waitMs(800),
                         instant(() -> intakeTransferController.flowerIntakeUp())
                 ),
+                follow(follower, shootTwo()),
                 waitMs(250),
                 aimAndShoot(),
                 sequential(
@@ -236,7 +235,7 @@ public class Auto1 extends LinearOpMode {
     }
 
     public Path shootThree() {
-        return curve(pickUpFlowerPollen, shootThreeControl1, shootThree).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(shootThreeSegment1Target).reverse()));
+        return line(pickUpFlowerPollen, shootThree).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(shootThreeSegment1Target).reverse()));
     }
 
     public Path parkAtEnd() {

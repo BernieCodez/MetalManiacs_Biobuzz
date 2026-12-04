@@ -60,6 +60,7 @@ public class Auto5 extends LinearOpMode {
     private final Pose shootOne = poseFactory.of(87, 139, 90);
     private final Pose shootOneSegment1Target = poseFactory.of(87, 87, 0);
     private final Pose parkAtEnd = poseFactory.of(133.2291, 45.8434, 180);
+    private final Pose parkAtEndControl1 = poseFactory.of(121.3313, 93.4981, 0);
     private final Pose parkAtEndSegment1Start = poseFactory.of(133.2291, 45.8434, 180);
     private final Pose parkAtEndSegment1End = poseFactory.of(133.2291, 45.8434, 180);
 
@@ -166,6 +167,6 @@ public class Auto5 extends LinearOpMode {
     }
 
     public Path parkAtEnd() {
-        return line(shootOne, parkAtEnd).heading(Interpolator.piecewise().until(1, Interpolator.linear(parkAtEndSegment1Start, parkAtEndSegment1End)));
+        return curve(shootOne, parkAtEndControl1, parkAtEnd).heading(Interpolator.piecewise().until(1, Interpolator.linear(parkAtEndSegment1Start, parkAtEndSegment1End)));
     }
 }
