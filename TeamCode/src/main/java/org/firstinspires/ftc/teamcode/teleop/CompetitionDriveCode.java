@@ -126,12 +126,18 @@ public class CompetitionDriveCode extends OpMode {
         activeHive = getTargetHive(alliance, robot);
         autoAim.update(activeHive, robot);//autoaim must update before outtake because it fetches limelight info!
 
-        // TURN 180
+        //TURN 180
         if (driver.wasJustPressed(user.TURN_180)) {
             follower.update();
+            overrideDriver = true;
             Pose currentPose = follower.pose();
 
-            Pose targetPose = new Pose(currentPose.x(), currentPose.y(), currentPose.heading() + Math.PI);
+            Pose targetPose = new Pose(
+                    currentPose.x(),
+                    currentPose.y(),
+                    currentPose.heading() + Math.PI
+            );
+            //overrideDriver = true;
 
             follower.hold(targetPose);
         }
