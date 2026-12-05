@@ -36,7 +36,7 @@ public class Auto1 extends LinearOpMode {
     private static final long SHOT_FINISH_MS = 250;
     private static final double SETTLE_DISTANCE_IN = 1.5;
     private static final long SETTLE_TIMEOUT_MS = 1500;
-    private static final double REAR_SHOT_FLYWHEEL_VELOCITY = 1200;
+    private static final double REAR_SHOT_FLYWHEEL_VELOCITY = 1150;
     private final ElapsedTime settleTimer = new ElapsedTime();
 
     private Follower follower;
@@ -63,8 +63,9 @@ public class Auto1 extends LinearOpMode {
     private final Pose shootOneSegment1Target = poseFactory.of(87, 87, 0);
     private final Pose point2 = poseFactory.of(114, 95.1221, 1.9228);
     private final Pose point2Segment1Target = poseFactory.of(140.15, 96, 0);
-    private final Pose point3 = poseFactory.of(136, 95, 0);
+    private final Pose point3 = poseFactory.of(135.5, 95, 0);
     private final Pose point3Segment1Target = poseFactory.of(140.15, 95, 0);
+    private final Pose point4 = poseFactory.of(134.5, 95, 0);
     private final Pose shootTwo = poseFactory.of(83, 8, -92.3373);
     private final Pose shootTwoControl1 = poseFactory.of(114.9576, 28.3121, 0);
     private final Pose shootTwoSegment1Target = poseFactory.of(87, 57, 0);
@@ -72,6 +73,7 @@ public class Auto1 extends LinearOpMode {
     private final Pose approachFlowerPollenSegment1Target = poseFactory.of(96, 18, 0);
     private final Pose pickUpFlowerPollen = poseFactory.of(95.5, 2.8, -92.3264);
     private final Pose pickUpFlowerPollenSegment1Target = poseFactory.of(95.37, 1, 0);
+    private final Pose backOffFlowerPollen = poseFactory.of(95.5, 3.8, -90);
     private final Pose shootThree = poseFactory.of(83, 8, -88.8309);
     private final Pose shootThreeSegment1Target = poseFactory.of(84, 57, 0);
     private final Pose parkAtEnd = poseFactory.of(133.2291, 45.8434, 180);
@@ -96,6 +98,8 @@ public class Auto1 extends LinearOpMode {
                 follow(follower, faceFlower()),
                 waitMs(200),
                 follow(follower, pushFlower()),
+                follow(follower, backOffFlower()),
+                follow(follower, pushFlowerAgain()),
                 waitMs(1500),
                 instant(() -> {
                     currentTargetHive = REAR_CELL;
@@ -115,6 +119,8 @@ public class Auto1 extends LinearOpMode {
                 follow(follower, approachFlowerPollen()),
                 waitMs(200),
                 follow(follower, pickUpFlowerPollen()),
+                follow(follower, backOffFlowerPollen()),
+                follow(follower, pickUpFlowerPollenAgain()),
                 waitMs(1500),
                 sequential(
                         waitMs(1000),
@@ -222,6 +228,14 @@ public class Auto1 extends LinearOpMode {
         return line(point2, point3).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(point3Segment1Target))).with(Constants.foresightConfig.maxPathSpeed.at(0.7));
     }
 
+    public Path backOffFlower() {
+        return line(point3, point4).reverseTangent();
+    }
+
+    public Path pushFlowerAgain() {
+        return line(point4, point3).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(point3Segment1Target))).with(Constants.foresightConfig.maxPathSpeed.at(0.7));
+    }
+
     public Path shootTwo() {
         return curve(point3, shootTwoControl1, shootTwo).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(shootTwoSegment1Target).reverse()));
     }
@@ -232,6 +246,14 @@ public class Auto1 extends LinearOpMode {
 
     public Path pickUpFlowerPollen() {
         return line(approachFlowerPollen, pickUpFlowerPollen).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(pickUpFlowerPollenSegment1Target))).with(Constants.foresightConfig.maxPathSpeed.at(0.7));
+    }
+
+    public Path backOffFlowerPollen() {
+        return line(pickUpFlowerPollen, backOffFlowerPollen).reverseTangent();
+    }
+
+    public Path pickUpFlowerPollenAgain() {
+        return line(backOffFlowerPollen, pickUpFlowerPollen).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(pickUpFlowerPollenSegment1Target))).with(Constants.foresightConfig.maxPathSpeed.at(0.7));
     }
 
     public Path shootThree() {
