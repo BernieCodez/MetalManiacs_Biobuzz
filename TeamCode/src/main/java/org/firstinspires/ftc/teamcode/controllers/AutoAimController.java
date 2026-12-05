@@ -35,7 +35,7 @@ public class AutoAimController {
 
         //april tag is visible
 //        if (limelight.getBestTVisible(activeHive)) {
-        if(limelight.tVisible){
+        if(limelight.hasCenterTarget){
             usingLimelight = true;
             //correct calculated localized target angle with limelight calculated angle
             headingError = normalizeAngle(-limelight.tx); //USE + IF THE ROBOT ENDS UP SPINNING THE OPPOSITE WAY WHEN IT SEES AN APRIL TAG

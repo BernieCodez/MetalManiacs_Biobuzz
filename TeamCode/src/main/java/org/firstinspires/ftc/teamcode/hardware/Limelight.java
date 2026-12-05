@@ -18,9 +18,14 @@ public class Limelight {
 
     private long lastGoodTime = 0;
 
+    public boolean tagDetected = false;
     public boolean tVisible = false;
+    public boolean hasCenterTarget = false;
+
     public double tx;
     public double ty;
+
+    private static final double CENTERED_TX_THRESHOLD = 4.0;
     public String[] debugString = new String[4];
 
     public Limelight(HardwareMap hardwareMap){
@@ -33,22 +38,35 @@ public class Limelight {
     public void start(){limelight.start();}
 
 
+
     public void update(Alliance.Hive activeHive) {
+
         currentResult = limelight.getLatestResult();
 
-        // Only use the latest camera frame.
-        // Never feed an old AprilTag measurement into auto aim.
-        if (currentResult != null && currentResult.isValid()) {
-            finalResult = currentResult;
+        if (currentResult != null && currentResult.isValid()) { //if limelight gets valid tag data
+            finalResult = currentResult; //update final results
         } else {
             finalResult = null;
         }
 
-        tVisible = getBestTVisible(activeHive);
+        //check if hive belong to active hive
+        tagDetected = getBestTVisible(activeHive);
 
-        tx = tVisible ? getBestTX(activeHive) : 0;
-        ty = tVisible ? finalResult.getTy() : 0;
+        //find the center using the middle tag pair
+        double centerTX = getBestTX(activeHive);
+
+        //valid center measurement exists
+        hasCenterTarget = Double.isFinite(centerTX);
+
+        tx = hasCenterTarget ? centerTX : 0;
+
+        //check if the target close enough to the camera center
+        tVisible = hasCenterTarget &&
+                Math.abs(centerTX) <= CENTERED_TX_THRESHOLD;
+
+        ty = hasCenterTarget ? finalResult.getTy() : 0;
     }
+
 
     public boolean isActiveHiveTag(int id, Alliance.Hive activeHive){ return activeHive.allTagIds.contains(id);}
 
@@ -71,82 +89,45 @@ public class Limelight {
         return false;
     }
 
-    //it gets the best tx using the following algorithm:
-    //always prioritize returning the tx positions of middle tags
-    //maintain outer tags as backups in case no middle tags are seen
-    //if AT LEAST two middle tags are seen it will average together the tx
-    //otherwise if it sees two outer tags it will average together the tx
 
-    public double getBestTX(Alliance.Hive activeHive){
+    public double getBestTX(Alliance.Hive activeHive) {
         if (finalResult == null) {
-            return 0;
+            return Double.NaN;
         }
 
         List<LLResultTypes.FiducialResult> fiducials =
                 finalResult.getFiducialResults();
 
         if (fiducials == null || fiducials.isEmpty()) {
-            return 0;
+            return Double.NaN;
         }
 
         double middleAverage = 0;
         int middleCount = 0;
 
-        double backupAverage = 0;
-        int backupCount = 0;
-
-        debugString = new String[fiducials.size()]; //del
-        int index = 0; //del
-
         for (LLResultTypes.FiducialResult fiducial : fiducials) {
 
             int id = fiducial.getFiducialId();
 
-            // Ignore tags belonging to other hives
             if (!isActiveHiveTag(id, activeHive)) {
                 continue;
             }
 
-            double tx = fiducial.getTargetXDegrees();
-
-//            debugString = activeHive.name +
-//                    " | ID: " + id +
-//                    " | TX: " + tx +
-//                    " | Middle: " + isMiddleTag(id, activeHive);
-//            telemetry.addData("Limelight Debug", debugString);
-            debugString[index] =
-                    activeHive.name +
-                    " | ID: " + id +
-                    " | TX: " + tx +
-                    " | Middle: " + isMiddleTag(id, activeHive);
-            index++;
-
             if (isMiddleTag(id, activeHive)) {
-
-                // Prioritize the inner two tags
-                middleAverage += tx;
+                middleAverage += fiducial.getTargetXDegrees();
                 middleCount++;
-
-            } else {
-
-                // Keep outer tags as backup
-                backupAverage += tx;
-                backupCount++;
             }
         }
 
-        // Priority 1: Average all visible middle tags
-        if (middleCount > 0) {
+        //only trust the center when BOTH middle tags are detected.
+        if (middleCount >= 2) {
             return middleAverage / middleCount;
         }
 
-        // Priority 2: Average all visible outer tags
-        if (backupCount > 0) {
-            return backupAverage / backupCount;
-        }
-
-        return 0;
+        //not enough information to reliably determine the center.
+        return Double.NaN;
     }
+
 
 
     public void stop(){limelight.stop();}
