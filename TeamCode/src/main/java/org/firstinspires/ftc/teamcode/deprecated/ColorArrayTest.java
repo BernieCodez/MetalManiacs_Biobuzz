@@ -31,9 +31,9 @@ public class ColorArrayTest extends LinearOpMode {
                 outtakeController.fire();
             }
 
-            Element sensorRead = outtakeController.getRealTimeDetection();
+//            Element sensorRead = outtakeController.getRealTimeDetection();
 
-            telemetry.addData("Sensor Seeing: ", sensorRead.toString());
+//            telemetry.addData("Sensor Seeing: ", sensorRead.toString());
             telemetry.addData("Elements: ", Arrays.asList(outtakeController.elementList));
             telemetry.update();
         }

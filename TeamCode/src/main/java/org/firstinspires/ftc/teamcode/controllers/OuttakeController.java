@@ -35,7 +35,7 @@ public class OuttakeController {
 
     public Flywheel flywheel;
     private Gate gate;
-    private ColorSensor colorSensor;
+//    private ColorSensor colorSensor;
 
     public ArrayList<Element> elementList = new ArrayList<>();
 
@@ -49,12 +49,12 @@ public class OuttakeController {
     public OuttakeController(HardwareMap hardwareMap){
         flywheel = new Flywheel(hardwareMap);
         gate = new Gate(hardwareMap);
-        colorSensor = new ColorSensor(hardwareMap);
+//        colorSensor = new ColorSensor(hardwareMap);
     }
 
-    public Element getRealTimeDetection() {
-        return colorSensor.getDetectedColor();
-    }
+//    public Element getRealTimeDetection() {
+//        return colorSensor.getDetectedColor();
+//    }
 
     @Deprecated
     public void updateOld(Alliance.Hive activeHive, Pose robot){
@@ -69,18 +69,18 @@ public class OuttakeController {
             useFlywheel = true;
         }
 
-        Element currentDetection = colorSensor.getDetectedColor();
-
-        if (currentDetection != lastTrackedDetection) {
-            lastTrackedDetection = currentDetection;
-            confirmationTimer.reset();
-            hasAddedCurrentElement = false;
-        }
-
-        if (currentDetection != Element.NONE && !hasAddedCurrentElement && confirmationTimer.seconds() >= 0.1) {
-            elementList.add(currentDetection);
-            hasAddedCurrentElement = true;
-        }
+//        Element currentDetection = colorSensor.getDetectedColor();
+//
+//        if (currentDetection != lastTrackedDetection) {
+//            lastTrackedDetection = currentDetection;
+//            confirmationTimer.reset();
+//            hasAddedCurrentElement = false;
+//        }
+//
+//        if (currentDetection != Element.NONE && !hasAddedCurrentElement && confirmationTimer.seconds() >= 0.1) {
+//            elementList.add(currentDetection);
+//            hasAddedCurrentElement = true;
+//        }
 
         flywheel.update();
     }

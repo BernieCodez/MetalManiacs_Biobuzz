@@ -28,7 +28,7 @@ import static org.firstinspires.ftc.teamcode.Config.*;
 import org.firstinspires.ftc.teamcode.controllers.OuttakeController;
 import org.firstinspires.ftc.teamcode.controllers.AutoAimController;
 
-@Autonomous(name = "Everything (Path 1) v34", group = "Autonomous")
+@Autonomous(name = "Everything (Path 1) v39", group = "Autonomous")//was 34
 public class Everything extends LinearOpMode {
     private double FRONT_FLYWHEEL_VELOCITY = 1070;
     private double BACK_FLYWHEEL_VELOCITY = 1070;
@@ -68,9 +68,9 @@ public class Everything extends LinearOpMode {
     private final Pose shootOneSegment1Target = poseFactory.of(87, 87, 0);
 
     //Garden Poses
-    private final Pose faceGarden = poseFactory.of(141, 128, 90);
+    private final Pose faceGarden = poseFactory.of(142.5, 128, 90);
     private final Pose faceGardenControl1 = poseFactory.of(113.3363, 123.0206, 0);
-    private final Pose pickUpGarden = poseFactory.of(141, 136, 90);
+    private final Pose pickUpGarden = poseFactory.of(142.5, 136, 90);
 
     private final Pose point2 = poseFactory.of(114, 95.1221, 0);
     private final Pose point2Segment1Target = poseFactory.of(140.15, 96, 0);
@@ -131,10 +131,13 @@ public class Everything extends LinearOpMode {
                         instant(() -> intakeTransfer.flowerIntakeDown())
                 ),
                 follow(follower, pickUpGarden()),
-                follow(follower, backupGarden()),
+                follow(follower, backupGarden()), //I have 750 ms to play with
                 waitMs(250),
                 follow(follower, pickUpAgainGarden()),
-                waitMs(500),
+                waitMs(100),
+                follow(follower, backupGarden()),
+                waitMs(300),
+
 
                 instant(() -> {
                     currentTargetHive = REAR_CELL;
@@ -176,6 +179,33 @@ public class Everything extends LinearOpMode {
     }
 
     private Command aimAndShoot() {
+//NO LURCH
+//        return sequential(
+//                instant(timer::reset),
+//                waitUntil(() -> follower.distanceToEndpoint() < SETTLE_DISTANCE_IN
+//                        || timer.milliseconds() > SETTLE_TIMEOUT_MS),
+//
+//                instant(() -> {
+//                    shouldAutoAim = true;
+//                }),
+//                waitMs(AIM_MS),
+//
+//                instant(() -> {
+//                    timer.reset();
+//                    outtake.startBurst();
+//                }),
+//
+//                waitUntil(() -> outtake.shotPhase == OuttakeController.ShotPhase.IDLE
+//                        || timer.milliseconds() > ALLOWED_SHOOTING_TIME),
+//
+//                waitMs(SHOT_FINISH_MS),
+//
+//                instant(() -> {
+//                    lurchForward = 0;
+//                    shouldAutoAim = false;
+//                    currentTargetHive = null;
+//                })
+//        );
 //REPOSITION LURCH
         return sequential(
                 instant(timer::reset),
@@ -190,18 +220,14 @@ public class Everything extends LinearOpMode {
                 instant(() -> {
                     timer.reset();
                     outtake.startBurst();
-                    lurchForward = 0.15;
+                    lurchForward = -0.15; //lurch forward
                 }),
 
-                waitMs(300),
-
-                // Lurch forward
-                instant(() -> lurchForward = -0.50),
-                waitMs(500),
+                waitMs(1000),
 
                 // Lurch backward
-                instant(() -> lurchForward = 1),
-                waitMs(150),
+                instant(() -> lurchForward = .65),
+                waitMs(250),
 
                 instant(() -> lurchForward = 0),
 
@@ -408,7 +434,7 @@ public class Everything extends LinearOpMode {
     }
 
     public Path shootTwo() {
-        return curve(pickUpGarden, shootTwoControl1, shootTwo).heading(Interpolator.piecewise().until(0.3022, Interpolator.constant(shootTwoSegment1Heading)).until(1, Interpolator.facingPoint(shootTwoSegment2Target).reverse()));
+        return curve(faceGarden, shootTwoControl1, shootTwo).heading(Interpolator.piecewise().until(0.3022, Interpolator.constant(shootTwoSegment1Heading)).until(1, Interpolator.facingPoint(shootTwoSegment2Target).reverse()));
     }
 
     public Path approachFlowerPollen() {

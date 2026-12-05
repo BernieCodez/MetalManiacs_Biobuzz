@@ -67,7 +67,7 @@ public class Config {
     //PIDF for position turret
     public static final double AUTOAIM_P = 0.015; //make lower if robot is not spinning fast enough, make higher if robot is spinning too fast and overshooting
     public static final double AUTOAIM_MAX_ROTATION_SPEED = 1; //0-1 1 is max
-    public static final double AUTOAIM_DEADBAND = 0.5;
+    public static final double AUTOAIM_DEADBAND = 0.1;
     public static final double AUTOAIM_TX_OFFSET = 0;
 
 
