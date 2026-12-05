@@ -41,7 +41,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.util.OpModeStorage;
 import org.firstinspires.ftc.teamcode.util.RumbleGamepad;
 
-@TeleOp(name = "Battery Test Drive Code", group = "B - Competition")
+@TeleOp(name = "Battery Test Drive Code", group = "B - Test")
 public class BatteryTestDriveCode extends OpMode {
 
     RumbleController rumble;

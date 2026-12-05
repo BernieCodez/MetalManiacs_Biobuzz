@@ -23,7 +23,7 @@ import org.firstinspires.ftc.teamcode.util.RumbleGamepad;
 //v uncommenting this will hide it on the driver station
 //@Disabled
 @Configurable
-@TeleOp(name = "Flywheel Class PIDF Tuner", group = "A - Test")
+@TeleOp(name = "Flywheel Class PIDF Tuner", group = "B - Test")
 public class NewFlywheelPIDFTuner extends LinearOpMode {
     public static double TARGET_VELOCITY = 0;
 

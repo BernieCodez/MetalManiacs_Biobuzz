@@ -40,7 +40,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.util.OpModeStorage;
 import org.firstinspires.ftc.teamcode.util.RumbleGamepad;
 
-@TeleOp(name = "Competition Drive Code", group = "B - Competition")
+@TeleOp(name = "Competition Drive Code", group = "A - Competition")
 public class CompetitionDriveCode extends OpMode {
 
     RumbleController rumble;

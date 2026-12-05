@@ -38,7 +38,7 @@ public class Auto4 extends LinearOpMode {
     private static final double REAR_SHOT_FLYWHEEL_VELOCITY = 1081;
     private final ElapsedTime settleTimer = new ElapsedTime();
 
-    private static final long WAIT_BEFORE_PRELOAD_MS = 3250;
+    private static final long WAIT_BEFORE_PRELOAD_MS = 5000;
     private static final long WAIT_BEFORE_PARK_MS = 0;
 
     private Follower follower;

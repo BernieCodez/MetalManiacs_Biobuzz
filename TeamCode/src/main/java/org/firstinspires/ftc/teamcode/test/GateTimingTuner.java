@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Configurable
-@TeleOp(name = "Gate Timing Tuner", group = "A - Test")
+@TeleOp(name = "Gate Timing Tuner", group = "B - Test")
 public class GateTimingTuner extends LinearOpMode {
 
     public static boolean FIRE = false;

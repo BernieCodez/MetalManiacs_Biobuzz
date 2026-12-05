@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 
 //@Disabled
-@TeleOp(name = "Run Chassis Full Power", group = "A - Test")
+@TeleOp(name = "Run Chassis Full Power", group = "B - Test")
 public class RunChassisFullPower extends LinearOpMode {
     private DcMotor frontLeft, frontRight, backLeft, backRight;
     private double power = 0.1;

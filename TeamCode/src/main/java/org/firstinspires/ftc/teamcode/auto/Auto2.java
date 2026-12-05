@@ -37,8 +37,8 @@ public class Auto2 extends LinearOpMode {
             : PoseFactory.degrees().mirrorX(72).mirrorY(72);
 
     private final Pose start = poseFactory.of(140.0219, 72.6705, 180);
-    private final Pose move1 = poseFactory.of(132.8529, 72.5411, -178.9657);
-    private final Pose park = poseFactory.of(132.6174, 26, -83.8189);
+    private final Pose move1 = poseFactory.of(132.8529, 72.5411, -178.9659);
+    private final Pose park = poseFactory.of(133.0104, 48.7972, -87.457);
     private final Pose parkSegment1Target = poseFactory.of(135, 4, 0);
 
     // Autonomous routine

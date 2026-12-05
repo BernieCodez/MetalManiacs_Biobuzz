@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.test;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-@TeleOp(name = "Audio Test", group = "A - Test")
+@TeleOp(name = "Audio Test", group = "C - Test")
 public class AudioTest extends LinearOpMode {
 
     @Override
