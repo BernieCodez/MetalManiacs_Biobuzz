@@ -13,7 +13,7 @@ import org.firstinspires.ftc.teamcode.Profile;
 
 import java.util.ArrayList;
 
-@TeleOp(name = "Prematch Setup", group = "C - Util")
+@TeleOp(name = "Prematch Setup", group = "A - Competition")
 public class PrematchSetup extends LinearOpMode {
 
     private static SharedPreferences savedAnswers() {
