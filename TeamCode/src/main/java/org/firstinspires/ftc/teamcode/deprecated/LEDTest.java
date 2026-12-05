@@ -129,10 +129,10 @@ public class LEDTest extends LinearOpMode {
                     currentElements.size()
             );
 
-            telemetry.addData(
-                    "Current Detection",
-                    outtake.getRealTimeDetection()
-            );
+//            telemetry.addData(
+//                    "Current Detection",
+//                    outtake.getRealTimeDetection()
+//            );
 
             telemetry.addData(
                     "LED 13-24",

@@ -224,12 +224,12 @@ public class CompetitionDriveCode extends OpMode {
         for(String s : autoAim.limelight.debugString){
             telemetry.addData("Limelight data", s);
         }
-        telemetry.addData("Right Flywheel", outtake.flywheel.getRightVelocity());
-        telemetry.addData("Left Flywheel", outtake.flywheel.getLeftVelocity());
-//        telemetry.addData("Limelight data",autoAim.limelight.debugString);
-        telemetry.addData("AprilTag Visible", autoAim.isAprilTag());
-        telemetry.addData("Shot Phase", outtake.shotPhase.name());
-        telemetry.addData("Target Velocity", "%.0f", outtake.getTargetVelocity());
+//        telemetry.addData("Right Flywheel", outtake.flywheel.getRightVelocity());
+//        telemetry.addData("Left Flywheel", outtake.flywheel.getLeftVelocity());
+////        telemetry.addData("Limelight data",autoAim.limelight.debugString);
+//        telemetry.addData("AprilTag Visible", autoAim.isAprilTag());
+//        telemetry.addData("Shot Phase", outtake.shotPhase.name());
+//        telemetry.addData("Target Velocity", "%.0f", outtake.getTargetVelocity());
         //TELEMETRY
         if (DEBUG){
             telemetry.addData("Robot X", robot.x());
