@@ -27,7 +27,9 @@ import static org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit.I
 import static org.firstinspires.ftc.teamcode.Config.*;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.teamcode.hardware.Chassis;
 import org.firstinspires.ftc.teamcode.hardware.LED;
 import org.firstinspires.ftc.teamcode.prism.Color;
 import org.firstinspires.ftc.teamcode.util.Drivers;
@@ -44,6 +46,7 @@ import org.firstinspires.ftc.teamcode.util.RumbleGamepad;
 public class CompetitionDriveCode extends OpMode {
 
     RumbleController rumble;
+    Chassis chassis;
     IntakeTransferController intakeTransfer;
     private Follower follower;
     RumbleGamepad driver;
@@ -72,6 +75,7 @@ public class CompetitionDriveCode extends OpMode {
         autoAim = new AutoAimController(hardwareMap);
         outtake = new OuttakeController(hardwareMap);
         rumble = new RumbleController(driver);
+        chassis = new Chassis(hardwareMap);
         intakeTransfer = new IntakeTransferController(hardwareMap);
         user = Drivers.activeDriver;
         prism = new LED(hardwareMap);
@@ -175,6 +179,11 @@ public class CompetitionDriveCode extends OpMode {
         if (driver.wasJustPressed(user.TOGGLE_SPEED)){
             driveSpeedMultiplier = driveSpeedMultiplier == 1 ? 0.5 : 1;
         }
+
+        if(chassis.isJamming()){
+            overrideDriver = true; //override the driver until it is no longer jamming
+        }
+
         double exponent = 3;
         // Reduce driving speed while flower intake is down
         double flowerSpeedMultiplier = driver.isDown(user.INTAKE_FLOWER_TOGGLE) ? 0.5 : 1;
@@ -204,25 +213,21 @@ public class CompetitionDriveCode extends OpMode {
             ManualDrive.driveOrHold(follower, powers);
         }
 
+        //DRIVER ESSENTIAL TELEMETRY
         telemetry.addData("Auto Aim", shouldAutoAim);
         telemetry.addData("Field Centric", fieldCentric);
         String allianceName = alliance == Alliance.BLUE ? "Blue" : "Red";
         telemetry.addData("Alliance", allianceName);
         String speedMode = driveSpeedMultiplier == 1 ? "Fast" : "Slow";
         telemetry.addData("Speed",speedMode);
-//        telemetry.addData("Right Wedge Positions", intakeTransfer.flowerIntake.getRightPosition());
-//        telemetry.addData("Left Wedge Positions", intakeTransfer.flowerIntake.getLeftPosition());
-//
-//        telemetry.addData("Distance", outtake.distance);
-//        telemetry.addData("Active Hive", activeHive.name);
-//
-//        telemetry.addData("Flywheel Velocity", outtake.flywheel.getVelocity());
-//        telemetry.addData("Override Driver", overrideDriver);
-//
-//        telemetry.addData("Robot X", robot.x());
-//        telemetry.addData("Robot Y", robot.y());
-//        telemetry.addData("Robot Heading", Math.toDegrees(robot.heading()));
 
+        //DEBUG TELEMETRY
+
+        telemetry.addData("Front Right Current", chassis.frontRight.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("Front Left Current", chassis.frontLeft.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("Back Left Current", chassis.backLeft.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("Back Right Current", chassis.backRight.getCurrent(CurrentUnit.AMPS));
+        telemetry.addLine();
         telemetry.addData("Robot X", robot.x());
         telemetry.addData("Robot Y", robot.y());
         telemetry.addData("Robot Heading", Math.toDegrees(robot.heading()));
@@ -230,12 +235,7 @@ public class CompetitionDriveCode extends OpMode {
         for(String s : autoAim.limelight.debugString){
             telemetry.addData("Limelight data", s);
         }
-//        telemetry.addData("Right Flywheel", outtake.flywheel.getRightVelocity());
-//        telemetry.addData("Left Flywheel", outtake.flywheel.getLeftVelocity());
-////        telemetry.addData("Limelight data",autoAim.limelight.debugString);
-//        telemetry.addData("AprilTag Visible", autoAim.isAprilTag());
-//        telemetry.addData("Shot Phase", outtake.shotPhase.name());
-//        telemetry.addData("Target Velocity", "%.0f", outtake.getTargetVelocity());
+
         //TELEMETRY
         if (DEBUG){
             telemetry.addData("Robot X", robot.x());
