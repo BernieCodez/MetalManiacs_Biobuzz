@@ -18,7 +18,6 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.pedropathing.paths.interpolator.Interpolator;
-
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.util.OpModeStorage;
 
@@ -33,7 +32,6 @@ public class Auto3 extends LinearOpMode {
     private static final double SETTLE_DISTANCE_IN = 1.5;
     private static final long SETTLE_TIMEOUT_MS = 1500;
     private final ElapsedTime settleTimer = new ElapsedTime();
-
     private Follower follower;
 
     private IntakeTransferController intakeTransferController;
@@ -66,9 +64,12 @@ public class Auto3 extends LinearOpMode {
     private final Pose pushFlowerAgainSegment1Target = poseFactory.of(140.15, 95, 0);
     private final Pose shootThree = poseFactory.of(87, 139, 90);
     private final Pose shootThreeSegment1Target = poseFactory.of(87, 87, 0);
-    private final Pose parkAtEnd = poseFactory.of(133.2291, 45.8434, 180);
-    private final Pose parkAtEndSegment1Start = poseFactory.of(133.2291, 45.8434, 180);
-    private final Pose parkAtEndSegment1End = poseFactory.of(133.2291, 45.8434, 180);
+    private final Pose parkAtEnd = poseFactory.of(134.7127, 64.3886, 180);
+    private final Pose parkAtEndSegment1Start = poseFactory.of(134.7127, 64.3886, 90);
+    private final Pose parkAtEndSegment1End = poseFactory.of(134.7127, 64.3886, 180);
+    private final Pose parkAtEnd2Start = poseFactory.of(134.7127, 64.3886, 180);
+    private final Pose parkAtEnd2 = poseFactory.of(130.8233, 45.6789, 180);
+
 
     public Command autoRoutine() {
         return sequential(
@@ -88,14 +89,15 @@ public class Auto3 extends LinearOpMode {
                 follow(follower, backupGarden()),
                 waitMs(250),
                 follow(follower, pickUpAgainGarden()),
-                waitMs(450),
+                waitMs(350),
                 instant(() -> currentTargetHive = FRONT_CELL),
-                follow(follower, shootTwo()),
-                waitMs(1000),
                 instant(() -> intakeTransferController.flowerIntakeUp()),
-                waitMs(200),
+                follow(follower, shootTwo()),
+                waitMs(1100),
+                instant(() -> intakeTransferController.flowerIntakeUp()),
+                waitMs(150),
                 aimAndShoot(),
-                waitMs(300),
+                waitMs(200),
                 instant(() -> intakeTransferController.flowerIntakeDown()),
                 follow(follower, faceFlower()),
                 follow(follower, pushFlower()),
@@ -103,14 +105,15 @@ public class Auto3 extends LinearOpMode {
                 follow(follower, unshiftFlower()),
                 follow(follower, backOffFlower()),
                 follow(follower, pushFlowerAgain()),
-                waitMs(450),
+                waitMs(200),
                 instant(() -> currentTargetHive = FRONT_CELL),
                 follow(follower, shootThree()),
-                waitMs(1000),
+                waitMs(1100),
                 instant(() -> intakeTransferController.flowerIntakeUp()),
                 waitMs(200),
                 aimAndShoot(),
-                follow(follower, parkAtEnd())
+                follow(follower, parkAtEnd()),
+                follow(follower, parkAtEnd2())
         );
     }
 
@@ -148,7 +151,10 @@ public class Auto3 extends LinearOpMode {
         follower = Constants.create(hardwareMap);
         intakeTransferController = new IntakeTransferController(hardwareMap);
         outtakeController = new OuttakeController(hardwareMap);
-        shooter = new AutoShooter(outtakeController);
+        shooter = new AutoShooter(
+                outtakeController,
+                hardwareMap.voltageSensor.iterator().next()
+        );
         autoAimController = new AutoAimController(hardwareMap);
         follower.setPose(start);
         follower.update();
@@ -231,5 +237,9 @@ public class Auto3 extends LinearOpMode {
 
     public Path parkAtEnd() {
         return line(shootThree, parkAtEnd).heading(Interpolator.piecewise().until(1, Interpolator.linear(parkAtEndSegment1Start, parkAtEndSegment1End)));
+    }
+
+    public Path parkAtEnd2() {
+        return line(parkAtEnd2Start, parkAtEnd2).linear(parkAtEnd2Start, parkAtEnd2);
     }
 }
