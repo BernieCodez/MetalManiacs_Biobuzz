@@ -54,9 +54,9 @@ public class Auto6 extends LinearOpMode {
             : PoseFactory.degrees().mirrorX(72).mirrorY(72);
 
     private final Pose start = poseFactory.of(87.289, 3.6556, -89.69);
-    private final Pose shootOne = poseFactory.of(87, 9.9471, -90);
+    private final Pose shootOne = poseFactory.of(80, 9.9471, -94.8591);
     private final Pose shootOneSegment1Target = poseFactory.of(84, 57, 0);
-    private final Pose parkAtEnd = poseFactory.of(131.7856, 22, 23.8712);
+    private final Pose point2 = poseFactory.of(79.9511, 55.7061, 90.0612);
 
     public Command autoRoutine() {
         return sequential(
@@ -69,12 +69,11 @@ public class Auto6 extends LinearOpMode {
                     currentTargetHive = REAR_CELL;
                     shooter.setBaseVelocity(REAR_SHOT_FLYWHEEL_VELOCITY);
                 }),
-                waitMs(1000),
+                waitMs(500),
                 follow(follower, shootOne()),
                 waitMs(1000),
                 aimAndShoot(),
-                waitMs(8000),
-                follow(follower, parkAtEnd())
+                follow(follower, path2())
         );
     }
 
@@ -145,7 +144,7 @@ public class Auto6 extends LinearOpMode {
         return line(start, shootOne).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(shootOneSegment1Target).reverse()));
     }
 
-    public Path parkAtEnd() {
-        return line(shootOne, parkAtEnd).tangent();
+    public Path path2() {
+        return line(shootOne, point2).tangent();
     }
 }
