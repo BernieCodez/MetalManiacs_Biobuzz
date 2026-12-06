@@ -54,7 +54,7 @@ public class Auto6 extends LinearOpMode {
             : PoseFactory.degrees().mirrorX(72).mirrorY(72);
 
     private final Pose start = poseFactory.of(87.289, 3.6556, -89.69);
-    private final Pose shootOne = poseFactory.of(80, 9.9471, -90);
+    private final Pose shootOne = poseFactory.of(87, 9.9471, -90);
     private final Pose shootOneSegment1Target = poseFactory.of(84, 57, 0);
     private final Pose parkAtEnd = poseFactory.of(131.7856, 22, 23.8712);
 
@@ -69,10 +69,11 @@ public class Auto6 extends LinearOpMode {
                     currentTargetHive = REAR_CELL;
                     shooter.setBaseVelocity(REAR_SHOT_FLYWHEEL_VELOCITY);
                 }),
-                waitMs(7000),
+                waitMs(1000),
                 follow(follower, shootOne()),
-                waitMs(1100),
+                waitMs(1000),
                 aimAndShoot(),
+                waitMs(8000),
                 follow(follower, parkAtEnd())
         );
     }
