@@ -63,10 +63,11 @@ public class Auto1 extends LinearOpMode {
     private final Pose shootOneSegment1Target = poseFactory.of(87, 87, 0);
     private final Pose point2 = poseFactory.of(114, 95.1221, 1.9228);
     private final Pose point2Segment1Target = poseFactory.of(140.15, 96, 0);
-    private final Pose point3 = poseFactory.of(135.5, 95, 0);
+    private final Pose point3 = poseFactory.of(134.5, 95, 0);
     private final Pose point3Segment1Target = poseFactory.of(140.15, 95, 0);
-    private final Pose point4 = poseFactory.of(134.5, 95, 0);
-    private final Pose shootTwo = poseFactory.of(83, 8, -92.3373);
+    private final Pose point4 = poseFactory.of(134, 95, 0);
+    private final Pose shootTwo = poseFactory.of(81, 8, -92.3373);
+    //-92.3373
     private final Pose shootTwoControl1 = poseFactory.of(114.9576, 28.3121, 0);
     private final Pose shootTwoSegment1Target = poseFactory.of(87, 57, 0);
     private final Pose approachFlowerPollen = poseFactory.of(95.5, 24, -85.2364);
@@ -74,7 +75,7 @@ public class Auto1 extends LinearOpMode {
     private final Pose pickUpFlowerPollen = poseFactory.of(95.5, 2.8, -92.3264);
     private final Pose pickUpFlowerPollenSegment1Target = poseFactory.of(95.37, 1, 0);
     private final Pose backOffFlowerPollen = poseFactory.of(95.5, 3.8, -90);
-    private final Pose shootThree = poseFactory.of(83, 8, -88.8309);
+    private final Pose shootThree = poseFactory.of(81, 8, -88.8309);
     private final Pose shootThreeSegment1Target = poseFactory.of(84, 57, 0);
     private final Pose parkAtEnd = poseFactory.of(133.2291, 45.8434, 180);
     private final Pose parkAtEndSegment1Start = poseFactory.of(133.2291, 45.8434, 180);
@@ -96,7 +97,7 @@ public class Auto1 extends LinearOpMode {
                         instant(() -> intakeTransferController.flowerIntakeDown())
                 ),
                 follow(follower, faceFlower()),
-                waitMs(200),
+                waitMs(10),
                 follow(follower, pushFlower()),
                 follow(follower, backOffFlower()),
                 follow(follower, pushFlowerAgain()),
