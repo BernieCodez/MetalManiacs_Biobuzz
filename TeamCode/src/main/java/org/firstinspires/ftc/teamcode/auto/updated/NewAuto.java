@@ -27,7 +27,7 @@ import org.firstinspires.ftc.teamcode.controllers.IntakeTransferController;
 import static org.firstinspires.ftc.teamcode.Config.*;
 import org.firstinspires.ftc.teamcode.controllers.OuttakeController;
 import org.firstinspires.ftc.teamcode.controllers.AutoAimController;
-@Autonomous(name = "Auto6", group = "Autonomous")
+@Autonomous(name = "NewAuto", group = "Autonomous")
 public class NewAuto extends LinearOpMode {
     private static final long AIM_MS = 400;
     private static final long SHOT_FINISH_MS = 250;
