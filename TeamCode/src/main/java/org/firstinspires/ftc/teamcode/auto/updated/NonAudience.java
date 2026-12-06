@@ -29,7 +29,7 @@ import org.firstinspires.ftc.teamcode.controllers.OuttakeController;
 import org.firstinspires.ftc.teamcode.controllers.AutoAimController;
 
 @Autonomous(name = "Minority (Path 4)", group = "Autonomous")
-public class Minority extends LinearOpMode {
+public class NonAudience extends LinearOpMode {
 
     private static final long AIM_MS = 700;
     private static final long SHOT_FINISH_MS = 750;
