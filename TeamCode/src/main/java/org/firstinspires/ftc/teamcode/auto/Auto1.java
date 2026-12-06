@@ -59,11 +59,11 @@ public class Auto1 extends LinearOpMode {
     private final Pose shootOneSegment1Target = poseFactory.of(87, 87, 0);
     private final Pose faceFlower = poseFactory.of(117, 95.1221, 1.9228);
     private final Pose faceFlowerSegment1Target = poseFactory.of(140.15, 96, 0);
-    private final Pose pushFlower = poseFactory.of(134.5, 95, 0);
+    private final Pose pushFlower = poseFactory.of(134, 95, 0);
     private final Pose pushFlowerSegment1Target = poseFactory.of(140.15, 95, 0);
-    private final Pose shiftFlower = poseFactory.of(134.5, 94, 0);
+    private final Pose shiftFlower = poseFactory.of(134, 94, 0);
     private final Pose backOffFlower = poseFactory.of(133, 95, 0);
-    private final Pose pushFlowerAgain = poseFactory.of(134.5, 95, 0);
+    private final Pose pushFlowerAgain = poseFactory.of(134, 95, 0);
     private final Pose pushFlowerAgainSegment1Target = poseFactory.of(140.15, 95, 0);
     private final Pose shootTwo = poseFactory.of(81, 8, -90);
     private final Pose shootTwoControl1 = poseFactory.of(114.9576, 28.3121, 0);
