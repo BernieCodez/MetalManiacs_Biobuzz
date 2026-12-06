@@ -151,10 +151,7 @@ public class Auto3 extends LinearOpMode {
         follower = Constants.create(hardwareMap);
         intakeTransferController = new IntakeTransferController(hardwareMap);
         outtakeController = new OuttakeController(hardwareMap);
-        shooter = new AutoShooter(
-                outtakeController,
-                hardwareMap.voltageSensor.iterator().next()
-        );
+        shooter = new AutoShooter(outtakeController);
         autoAimController = new AutoAimController(hardwareMap);
         follower.setPose(start);
         follower.update();
