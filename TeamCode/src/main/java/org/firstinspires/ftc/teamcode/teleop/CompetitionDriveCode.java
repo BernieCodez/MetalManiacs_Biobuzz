@@ -123,9 +123,9 @@ public class CompetitionDriveCode extends OpMode {
         }
 
         //AUTO AIM
-        if (driver.wasJustPressed(user.TOGGLE_AUTOAIM)){
-            shouldAutoAim = !shouldAutoAim;
-        }
+//        if (driver.wasJustPressed(user.TOGGLE_AUTOAIM)){
+//            shouldAutoAim = !shouldAutoAim;
+//        }
 
         activeHive = getTargetHive(alliance, robot);
         autoAim.update(activeHive, robot);//autoaim must update before outtake because it fetches limelight info!

@@ -30,7 +30,7 @@ import org.firstinspires.ftc.teamcode.controllers.AutoAimController;
 
 @Autonomous(name = "Everything (Path 1) v45", group = "Autonomous")//was 34
 public class Everything extends LinearOpMode {
-    private double FRONT_FLYWHEEL_VELOCITY = 1070;
+    private double FRONT_FLYWHEEL_VELOCITY = 1115; //was 1070
     private double BACK_FLYWHEEL_VELOCITY = 1070;
     private static final double CYCLE_TIME = 2000;
 

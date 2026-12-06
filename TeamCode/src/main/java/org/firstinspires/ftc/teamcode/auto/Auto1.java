@@ -70,7 +70,7 @@ public class Auto1 extends LinearOpMode {
     private final Pose shootTwoSegment1Target = poseFactory.of(81, 57, 0);
     private final Pose approachFlowerPollen = poseFactory.of(95.5, 24, -85.2364);
     private final Pose approachFlowerPollenSegment1Target = poseFactory.of(96, 18, 0);
-    private final Pose pickUpFlowerPollen = poseFactory.of(95.5, 3.5, -93.719);
+    private final Pose pickUpFlowerPollen = poseFactory.of(95.5, 4.5, -93.719);
     private final Pose pickUpFlowerPollenSegment1Target = poseFactory.of(95.37, 1, 0);
     private final Pose shiftFlowerPollen = poseFactory.of(94.5, 3.5, -90);
     private final Pose backOffFlowerPollen = poseFactory.of(95.5, 5, -90);
