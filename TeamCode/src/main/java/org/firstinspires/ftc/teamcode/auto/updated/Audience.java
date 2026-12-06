@@ -30,14 +30,15 @@ import static org.firstinspires.ftc.teamcode.Config.*;
 import org.firstinspires.ftc.teamcode.controllers.OuttakeController;
 import org.firstinspires.ftc.teamcode.controllers.AutoAimController;
 
-@Autonomous(name = "Audience (Shoot Second) v1", group = "Autonomous") //BOTTOM BTW SHOOT NON NECTAR SIDE
+@Autonomous(name = "Audience (Shoot Second) v32", group = "Autonomous") //BOTTOM BTW SHOOT NON NECTAR SIDE
 public class Audience extends LinearOpMode {
 
     private static final long AIM_MS = 400;
     private static final long SHOT_FINISH_MS = 250;
+    private static final double CYCLE_TIME = 2000;
     private static final double SETTLE_DISTANCE_IN = 1.5;
     private static final long SETTLE_TIMEOUT_MS = 1500;
-    private static final long TAG_TIMEOUT_MS = 2500;
+    private static final long TAG_TIMEOUT_MS = 15000; //15 seconds of wait time |15000
     private final ElapsedTime tagTimer = new ElapsedTime();
     private boolean tagFound = false;
 
@@ -50,9 +51,11 @@ public class Audience extends LinearOpMode {
     private OuttakeController outtake;
     private AutoShooter shooter;
     private final TelemetryManager panels = Plugin.INSTANCE.getManager();
-    private AutoAimController autoAimController;
+    private AutoAimController autoAim;
     private Alliance.Hive currentTargetHive = null;
     private boolean shouldAutoAim = false;
+
+    private boolean shouldPark = false;
 
     private final Alliance alliance = currentAlliance;
 
@@ -64,25 +67,29 @@ public class Audience extends LinearOpMode {
             : PoseFactory.degrees().mirrorX(72).mirrorY(72);
 
     private final Pose start = poseFactory.of(82, 8, 270);
-    private final Pose toShootingPosition = poseFactory.of(95, 13, -79.6952);
-    private final Pose toShootingPositionControl1 = poseFactory.of(90, 24, 0);
-    private final Pose toShootingPositionSegment1Heading = poseFactory.of(95, 13, 270);
+    private final Pose toShootingPosition = poseFactory.of(97, 20, -80); //was -80
+    private final Pose toShootingPositionControl1 = poseFactory.of(90, 25, 0);
+    private final Pose toShootingPositionSegment1Heading = poseFactory.of(97, 13, 270);
     private final Pose toShootingPositionSegment2Target = poseFactory.of(87, 57, 0);
-    private final Pose intakeFlower = poseFactory.of(95, 0.5, 270);
-    private final Pose backUpFlower = poseFactory.of(95, 13, -79.6952);
-    private final Pose backUpFlowerSegment1Start = poseFactory.of(95, 13, 270);
-    private final Pose backUpFlowerSegment1End = poseFactory.of(95, 13, 270);
+    private final Pose intakeFlower = poseFactory.of(97, 11.5, 270);
+    private final Pose backUpFlower = poseFactory.of(97, 20, -80);
+    private final Pose backUpFlowerSegment1Start = poseFactory.of(1000, 1000, 270);
+    private final Pose backUpFlowerSegment1End = poseFactory.of(1000, 1000, 270);
     private final Pose backUpFlowerSegment2Target = poseFactory.of(87, 57, 0);
-    private final Pose parkStart = poseFactory.of(95, 13, 270);
-    private final Pose park = poseFactory.of(129.4736, 18.6456, 180);
+    private final Pose parkStart = poseFactory.of(97, 13, 270);
+    private final Pose park = poseFactory.of(138, 18.6456, 180);
+
+    private final Pose otherStart = poseFactory.of(91.7, 18.7, 180);
 
     public Command autoRoutine() {
         return sequential(
-                instant(() -> currentTargetHive = FRONT_CELL),
                 instant(() -> {
+                    currentTargetHive = REAR_CELL;
+                    shouldAutoAim = false;
                     intakeTransfer.toggleForward();
                     intakeTransfer.flowerIntakeUp();
                     outtake.close();
+                    shooter.setBaseVelocity(1070);
                 }),
 
 
@@ -95,13 +102,14 @@ public class Audience extends LinearOpMode {
                 instant(() -> {
                     tagTimer.reset();
                     tagFound = false;
+                    shouldAutoAim = true;
                 }),
 
                 // Wait for AprilTag OR timeout
-                waitUntil(() -> autoAimController.limelight.hasCenterTarget || tagTimer.milliseconds() > TAG_TIMEOUT_MS),
+                waitUntil(() -> autoAim.limelight.hasCenterTarget || tagTimer.milliseconds() > TAG_TIMEOUT_MS),
 
                 // Record whether we actually found the tag
-                instant(() -> tagFound = autoAimController.limelight.hasCenterTarget),
+                instant(() -> tagFound = autoAim.limelight.hasCenterTarget),
 
                 // Choose what to do
                 conditional(
@@ -109,6 +117,7 @@ public class Audience extends LinearOpMode {
 
                         // SUCCESS: Continue normal autonomous
                         sequential(
+                                instant(()->telemetry.addLine("SHOOTING")),
                                 waitMs(3000),
                                 aimAndShoot(),
 
@@ -116,12 +125,18 @@ public class Audience extends LinearOpMode {
                                 waitMs(1500),
 
                                 follow(follower, backUpFlower()),
+                                follow(follower, intakeFlower()),
+                                waitMs(1500),
+                                follow(follower, backUpFlower()),
                                 aimAndShoot()
                         ),
 
                         // FAILURE: Skip everything and park
                         sequential(
-                                instant(() -> telemetry.addData("Auto", "AprilTag timeout! Parking."))
+                                instant(() -> {
+                                    shouldPark = true;
+                                    shouldAutoAim = false;
+                                })
                         )
                 ),
                 follow(follower, park())
@@ -150,7 +165,7 @@ public class Audience extends LinearOpMode {
         for (int n = 0; n < opens; n++) {
             if (n > 0) steps[i++] = waitMs(AutoShooter.SHOT_GAP_MS);
             steps[i++] = instant(shooter::openGate);
-            steps[i++] = waitMs(AutoShooter.SHOT_OPEN_MS);
+            steps[i++] = waitMs(CYCLE_TIME);
             steps[i++] = instant(shooter::closeGate);
         }
         return sequential(steps);
@@ -163,7 +178,7 @@ public class Audience extends LinearOpMode {
         intakeTransfer = new IntakeTransferController(hardwareMap);
         outtake = new OuttakeController(hardwareMap);
         shooter = new AutoShooter(outtake);
-        autoAimController = new AutoAimController(hardwareMap);
+        autoAim = new AutoAimController(hardwareMap);
         follower.setPose(start);
         follower.update();
 
@@ -180,19 +195,27 @@ public class Audience extends LinearOpMode {
 
                 Pose robot = follower.pose();
                 if (currentTargetHive != null) {
-                    autoAimController.update(currentTargetHive, robot);
+                    autoAim.update(currentTargetHive, robot);
+                    telemetry.addLine("Auto aim being updated");
                 }
                 shooter.update();
                 intakeTransfer.update();
 
                 if (shouldAutoAim) {
-                    ManualDrive.driveOrHold(follower, new DrivePowers(0, 0, autoAimController.rotation));
+                    ManualDrive.driveOrHold(follower, new DrivePowers(0, 0, autoAim.rotation));
                 }
 
                 panels.addData("target flywheel velocity", shooter.targetVelocity());
                 panels.addData("current flywheel velocity", shooter.currentVelocity());
+                telemetry.addLine();
+                telemetry.addData("limelight tags", autoAim.limelight.hasCenterTarget);
+                telemetry.addData("sees tag", tagFound);
                 telemetry.addData("auto time", autoTimer.seconds());
-                telemetry.addData("auto aim rotation", autoAimController.rotation);
+                telemetry.addData("Should park", shouldPark);
+                String allianceName = alliance == Alliance.BLUE ? "Blue" : "Red";
+                telemetry.addData("Alliance", allianceName);
+                telemetry.addLine();
+                telemetry.addData("auto aim rotation", autoAim.rotation);
                 telemetry.addData("x", robot.x());
                 telemetry.addData("y", robot.y());
                 telemetry.addData("heading", robot.heading());
@@ -200,6 +223,7 @@ public class Audience extends LinearOpMode {
                 if (follower.currentPath() != null) {
                     telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
                     telemetry.addData("Path number", follower.pathIndex());
+                    telemetry.addData("Path", follower.currentPath().toString());
                 }
 
                 panels.update(telemetry);
@@ -223,6 +247,6 @@ public class Audience extends LinearOpMode {
     }
 
     public Path park() {
-        return line(parkStart, park).linear(parkStart, park);
+        return line(toShootingPosition, park).linear(toShootingPosition, park);
     }
 }

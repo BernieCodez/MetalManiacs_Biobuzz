@@ -28,10 +28,12 @@ import static org.firstinspires.ftc.teamcode.Config.*;
 import org.firstinspires.ftc.teamcode.controllers.OuttakeController;
 import org.firstinspires.ftc.teamcode.controllers.AutoAimController;
 
-@Autonomous(name = "Everything (Path 1) v39", group = "Autonomous")//was 34
+@Autonomous(name = "Everything (Path 1) v45", group = "Autonomous")//was 34
 public class Everything extends LinearOpMode {
     private double FRONT_FLYWHEEL_VELOCITY = 1070;
     private double BACK_FLYWHEEL_VELOCITY = 1070;
+    private static final double CYCLE_TIME = 2000;
+
     private double lurchForward=0;
     ////////////////////////////////////////////////////////////////////////
     private static final long AIM_MS = 400;
@@ -51,6 +53,7 @@ public class Everything extends LinearOpMode {
     private IntakeTransferController intakeTransfer;
     private OuttakeController outtake;
     private AutoAimController autoAim;
+    private AutoShooter shooter;
     private Alliance.Hive currentTargetHive = null;
     private boolean shouldAutoAim = false;
 
@@ -64,7 +67,7 @@ public class Everything extends LinearOpMode {
             : PoseFactory.degrees().mirrorX(72).mirrorY(72);
 
     private final Pose start = poseFactory.of(87.289, 140.3444, 89.69);
-    private final Pose shootOne = poseFactory.of(87, 139, 90);
+    private final Pose shootOne = poseFactory.of(87, 135, 90);
     private final Pose shootOneSegment1Target = poseFactory.of(87, 87, 0);
 
     //Garden Poses
@@ -74,17 +77,17 @@ public class Everything extends LinearOpMode {
 
     private final Pose point2 = poseFactory.of(114, 95.1221, 0);
     private final Pose point2Segment1Target = poseFactory.of(140.15, 96, 0);
-    private final Pose point3 = poseFactory.of(134, 95, 6.9952); //collect side flower
-    private final Pose point3Segment1Target = poseFactory.of(140.15, 96, 0);
+    private final Pose point3 = poseFactory.of(134.5, 93, 6.9952); //collect side flower
+    private final Pose point3Segment1Target = poseFactory.of(200, 93, 0);
     private final Pose point4 = poseFactory.of(123.988, 95.0042, 0);
     private final Pose point3_2 = poseFactory.of(130.0976, 94.6899, 0);
     private final Pose shootTwo = poseFactory.of(96, 11, -75.3791);             //SHOT 2
-    private final Pose shootTwoControl1 = poseFactory.of(115, 23, 0);
+    private final Pose shootTwoControl1 = poseFactory.of(100, 23, 0);
     private final Pose shootTwoSegment1Heading = poseFactory.of(96, 11, 90);
     private final Pose shootTwoSegment2Target = poseFactory.of(84, 57, 0);
     private final Pose approachFlowerPollen = poseFactory.of(96, 9.9, -90); //BACK FLOWER!
     private final Pose approachFlowerPollenSegment1Target = poseFactory.of(96, 18, 0);
-    private final Pose pickUpFlowerPollen = poseFactory.of(95.3723, 6, -90); //COLLET BACK FLOWER | was 4
+    private final Pose pickUpFlowerPollen = poseFactory.of(95.3723, 8, -90); //COLLET BACK FLOWER | was 4
     private final Pose pickUpFlowerPollenSegment1Target = poseFactory.of(95, 1, 0);
     private final Pose point9 = poseFactory.of(95.415, 9.7571, -90);
     private final Pose point10 = poseFactory.of(95.6542, 5.1037, -90);
@@ -93,9 +96,9 @@ public class Everything extends LinearOpMode {
     private final Pose shootThreeSegment1Target = poseFactory.of(84, 57, 0);
 
     //second flower
-    private final Pose faceFlower = poseFactory.of(130, 95, 9.2356);
+    private final Pose faceFlower = poseFactory.of(129.5, 93, 9.2356);
     private final Pose faceFlowerControl1 = poseFactory.of(132.0375, 18.7276, 0);
-    private final Pose faceFlowerSegment1Target = poseFactory.of(140.15, 96, 0);
+    private final Pose faceFlowerSegment1Target = poseFactory.of(200, 93, 0);
 
     private final Pose parkAtEnd = poseFactory.of(133.1037, 15, -35);
     private final Pose parkAtEndControl1 = poseFactory.of(105.043, 10.4676, 0);
@@ -108,7 +111,8 @@ public class Everything extends LinearOpMode {
                 //outtake should start up here
                 instant(() -> {
                     currentTargetHive = FRONT_CELL;
-                    outtake.targetVelocity = FRONT_FLYWHEEL_VELOCITY;
+                    shooter.setBaseVelocity(FRONT_FLYWHEEL_VELOCITY);
+                    outtake.close();
                 }),
                 follow(follower, shootOne()),//move forward to shooting position
                 instant(() -> {
@@ -123,6 +127,7 @@ public class Everything extends LinearOpMode {
                     telemetry.addData("Timer",timer);
                     telemetry.update();
                 }),
+                waitMs(500),
                 aimAndShoot(),
 
                 //Calling Garden Methods
@@ -131,18 +136,15 @@ public class Everything extends LinearOpMode {
                         instant(() -> intakeTransfer.flowerIntakeDown())
                 ),
                 follow(follower, pickUpGarden()),
-                follow(follower, backupGarden()), //I have 750 ms to play with
-                waitMs(250),
-                follow(follower, pickUpAgainGarden()),
-                waitMs(100),
+//                follow(follower, backupGarden()), //I have 750 ms to play with
+//                waitMs(250),
+//                follow(follower, pickUpAgainGarden()),
+//                waitMs(100),
                 follow(follower, backupGarden()),
                 waitMs(300),
 
 
-                instant(() -> {
-                    currentTargetHive = REAR_CELL;
-                    outtake.targetVelocity = BACK_FLYWHEEL_VELOCITY;
-                }), //for auto aim
+                instant(() -> currentTargetHive = REAR_CELL), //for auto aim
 
                 follow(follower, shootTwo()),
                 aimAndShoot(),
@@ -179,161 +181,31 @@ public class Everything extends LinearOpMode {
     }
 
     private Command aimAndShoot() {
-//NO LURCH
-//        return sequential(
-//                instant(timer::reset),
-//                waitUntil(() -> follower.distanceToEndpoint() < SETTLE_DISTANCE_IN
-//                        || timer.milliseconds() > SETTLE_TIMEOUT_MS),
-//
-//                instant(() -> {
-//                    shouldAutoAim = true;
-//                }),
-//                waitMs(AIM_MS),
-//
-//                instant(() -> {
-//                    timer.reset();
-//                    outtake.startBurst();
-//                }),
-//
-//                waitUntil(() -> outtake.shotPhase == OuttakeController.ShotPhase.IDLE
-//                        || timer.milliseconds() > ALLOWED_SHOOTING_TIME),
-//
-//                waitMs(SHOT_FINISH_MS),
-//
-//                instant(() -> {
-//                    lurchForward = 0;
-//                    shouldAutoAim = false;
-//                    currentTargetHive = null;
-//                })
-//        );
-//REPOSITION LURCH
         return sequential(
-                instant(timer::reset),
-                waitUntil(() -> follower.distanceToEndpoint() < SETTLE_DISTANCE_IN
-                        || timer.milliseconds() > SETTLE_TIMEOUT_MS),
-
-                instant(() -> {
-                    shouldAutoAim = true;
-                }),
+                instant(settleTimer::reset),
+                waitUntil(() -> follower.distanceToEndpoint() < SETTLE_DISTANCE_IN || settleTimer.milliseconds() > SETTLE_TIMEOUT_MS),
+                instant(() -> shouldAutoAim = true),
                 waitMs(AIM_MS),
-
-                instant(() -> {
-                    timer.reset();
-                    outtake.startBurst();
-                    lurchForward = -0.15; //lurch forward
-                }),
-
-                waitMs(1000),
-
-                // Lurch backward
-                instant(() -> lurchForward = .65),
-                waitMs(250),
-
-                instant(() -> lurchForward = 0),
-
-                waitUntil(() -> outtake.shotPhase == OuttakeController.ShotPhase.IDLE
-                        || timer.milliseconds() > ALLOWED_SHOOTING_TIME),
-
+                gateShots(),
                 waitMs(SHOT_FINISH_MS),
-
                 instant(() -> {
-                    lurchForward = 0;
                     shouldAutoAim = false;
                     currentTargetHive = null;
                 })
         );
-//FAST ONE TIME LURCH
-//        return sequential(
-//                instant(timer::reset),
-//                waitUntil(() -> follower.distanceToEndpoint() < SETTLE_DISTANCE_IN
-//                        || timer.milliseconds() > SETTLE_TIMEOUT_MS),
-//
-//                instant(() -> {
-//                    shouldAutoAim = true;
-//                    lurchForward = 0.15;
-//                }),
-//                waitMs(AIM_MS),
-//
-//                instant(() -> {
-//                    timer.reset();
-//                    outtake.startBurst();
-//                    lurchForward = 0;
-//                }),
-//
-//                waitMs(500),
-//
-//                // Lurch forward
-//                instant(() -> lurchForward = -0.75),
-//                waitMs(350),
-//
-//                // Lurch backward
-//                instant(() -> lurchForward = 1),
-//                waitMs(150),
-//
-//                instant(() -> lurchForward = 0),
-//
-//                waitUntil(() -> outtake.shotPhase == OuttakeController.ShotPhase.IDLE
-//                        || timer.milliseconds() > ALLOWED_SHOOTING_TIME),
-//
-//                waitMs(SHOT_FINISH_MS),
-//
-//                instant(() -> {
-//                    lurchForward = 0;
-//                    shouldAutoAim = false;
-//                    currentTargetHive = null;
-//                })
-//        );
+    }
 
-//BACK AND FORTH LURCHING
-//        return sequential(
-//                instant(timer::reset),
-//                waitUntil(() -> follower.distanceToEndpoint() < SETTLE_DISTANCE_IN
-//                        || timer.milliseconds() > SETTLE_TIMEOUT_MS),
-//
-//                instant(() -> {
-//                    shouldAutoAim = true;
-//                    lurchForward = 0.15;
-//                }),
-//                waitMs(AIM_MS),
-//
-//                instant(() -> {
-//                    timer.reset();
-//                    outtake.startBurst();
-////                    lurchForward = 0.15;
-//                    lurchForward = 0;
-//                }),
-//
-//                waitMs(500),
-//
-//                // Lurch forward
-//                instant(() -> lurchForward = -1),
-//                waitMs(150),
-//
-//                // Lurch backward
-//                instant(() -> lurchForward = 1),
-//                waitMs(100),
-//
-//                // Lurch forward again for final ball
-//                instant(() -> lurchForward = -1),
-//                waitMs(150),
-//
-//                // Lurch backward
-//                instant(() -> lurchForward = 1),
-//                waitMs(250),
-//
-//                instant(() -> lurchForward = 0),
-//
-//                waitUntil(() -> outtake.shotPhase == OuttakeController.ShotPhase.IDLE
-//                        || timer.milliseconds() > ALLOWED_SHOOTING_TIME),
-//
-//                waitMs(SHOT_FINISH_MS),
-//
-//                instant(() -> {
-//                    lurchForward = 0;
-//                    shouldAutoAim = false;
-//                    currentTargetHive = null;
-//                })
-//        );
+    private Command gateShots() {
+        int opens = Math.max(1, AutoShooter.GATE_OPENS_PER_SHOOT);
+        Command[] steps = new Command[opens * 3 + (opens - 1)];
+        int i = 0;
+        for (int n = 0; n < opens; n++) {
+            if (n > 0) steps[i++] = waitMs(AutoShooter.SHOT_GAP_MS);
+            steps[i++] = instant(shooter::openGate);
+            steps[i++] = waitMs(CYCLE_TIME);
+            steps[i++] = instant(shooter::closeGate);
+        }
+        return sequential(steps);
     }
 
     @Override
@@ -343,6 +215,7 @@ public class Everything extends LinearOpMode {
         intakeTransfer = new IntakeTransferController(hardwareMap);
         outtake = new OuttakeController(hardwareMap);
         autoAim = new AutoAimController(hardwareMap);
+        shooter = new AutoShooter(outtake);
         follower.setPose(start);
         follower.update();
 
