@@ -223,18 +223,18 @@ public class CompetitionDriveCode extends OpMode {
 
         //DEBUG TELEMETRY
 
-        telemetry.addData("Front Right Current", chassis.frontRight.getCurrent(CurrentUnit.AMPS));
-        telemetry.addData("Front Left Current", chassis.frontLeft.getCurrent(CurrentUnit.AMPS));
-        telemetry.addData("Back Left Current", chassis.backLeft.getCurrent(CurrentUnit.AMPS));
-        telemetry.addData("Back Right Current", chassis.backRight.getCurrent(CurrentUnit.AMPS));
-        telemetry.addLine();
-        telemetry.addData("Robot X", robot.x());
-        telemetry.addData("Robot Y", robot.y());
-        telemetry.addData("Robot Heading", Math.toDegrees(robot.heading()));
-        telemetry.addData("Using Limelight", autoAim.usingLimelight);
-        for(String s : autoAim.limelight.debugString){
-            telemetry.addData("Limelight data", s);
-        }
+//        telemetry.addData("Front Right Current", chassis.frontRight.getCurrent(CurrentUnit.AMPS));
+//        telemetry.addData("Front Left Current", chassis.frontLeft.getCurrent(CurrentUnit.AMPS));
+//        telemetry.addData("Back Left Current", chassis.backLeft.getCurrent(CurrentUnit.AMPS));
+//        telemetry.addData("Back Right Current", chassis.backRight.getCurrent(CurrentUnit.AMPS));
+//        telemetry.addLine();
+//        telemetry.addData("Robot X", robot.x());
+//        telemetry.addData("Robot Y", robot.y());
+//        telemetry.addData("Robot Heading", Math.toDegrees(robot.heading()));
+//        telemetry.addData("Using Limelight", autoAim.usingLimelight);
+//        for(String s : autoAim.limelight.debugString){
+//            telemetry.addData("Limelight data", s);
+//        }
 
         //TELEMETRY
         if (DEBUG){
