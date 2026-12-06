@@ -14,8 +14,6 @@ import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.*;
 import static com.pedropathing.ivy.groups.Groups.*;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-import com.bylazar.telemetry.Plugin;
-import com.bylazar.telemetry.TelemetryManager;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -30,7 +28,6 @@ import org.firstinspires.ftc.teamcode.controllers.OuttakeController;
 import org.firstinspires.ftc.teamcode.controllers.AutoAimController;
 @Autonomous(name = "Auto4", group = "Autonomous")
 public class Auto4 extends LinearOpMode {
-
     private static final long AIM_MS = 400;
     private static final long SHOT_FINISH_MS = 250;
     private static final double SETTLE_DISTANCE_IN = 1.5;
@@ -46,7 +43,6 @@ public class Auto4 extends LinearOpMode {
     private IntakeTransferController intakeTransferController;
     private OuttakeController outtakeController;
     private AutoShooter shooter;
-    private final TelemetryManager panels = Plugin.INSTANCE.getManager();
     private AutoAimController autoAimController;
     private Alliance.Hive currentTargetHive = null;
     private boolean shouldAutoAim = false;
@@ -62,10 +58,12 @@ public class Auto4 extends LinearOpMode {
     private final Pose start = poseFactory.of(85.3292, 5.1915, 90);
     private final Pose waitThenShootPreloadsBackCell = poseFactory.of(80, 9.9471, -90);
     private final Pose waitThenShootPreloadsBackCellSegment1Target = poseFactory.of(84, 57, 0);
-    private final Pose approachFlowerPollen = poseFactory.of(96, 26.392, -90);
+    private final Pose approachFlowerPollen = poseFactory.of(95.5, 24, -85.2364);
     private final Pose approachFlowerPollenSegment1Target = poseFactory.of(96, 18, 0);
-    private final Pose pickUpFlowerPollen = poseFactory.of(95.3723, 5, -90);
-    private final Pose pickUpFlowerPollenSegment1Target = poseFactory.of(95, 1, 0);
+    private final Pose pickUpFlowerPollen = poseFactory.of(95.5, 3.5, -93.719);
+    private final Pose pickUpFlowerPollenSegment1Target = poseFactory.of(95.37, 1, 0);
+    private final Pose shiftFlowerPollen = poseFactory.of(94.5, 3.5, -90);
+    private final Pose backOffFlowerPollen = poseFactory.of(95.5, 5, -90);
     private final Pose shootBackCell = poseFactory.of(80, 9.9471, -90);
     private final Pose shootBackCellControl1 = poseFactory.of(90.5256, 14.8378, 0);
     private final Pose shootBackCellSegment1Target = poseFactory.of(84, 57, 0);
@@ -87,20 +85,21 @@ public class Auto4 extends LinearOpMode {
                 follow(follower, waitThenShootPreloadsBackCell()),
                 waitMs(1100),
                 aimAndShoot(),
-                follow(follower, approachFlowerPollen()),
-                instant(() -> intakeTransferController.flowerIntakeDown()),
                 waitMs(300),
+                instant(() -> intakeTransferController.flowerIntakeDown()),
+                follow(follower, approachFlowerPollen()),
+                waitMs(150),
                 follow(follower, pickUpFlowerPollen()),
-                waitMs(1500),
+                follow(follower, shiftFlowerPollen()),
+                follow(follower, unshiftFlowerPollen()),
+                follow(follower, backOffFlowerPollen()),
+                follow(follower, pickUpFlowerPollenAgain()),
+                waitMs(450),
                 instant(() -> currentTargetHive = REAR_CELL),
-                parallel(
-                        follow(follower, shootBackCell()),
-                        sequential(
-                                waitMs(800),
-                                instant(() -> intakeTransferController.flowerIntakeUp())
-                        )
-                ),
-                waitMs(250),
+                follow(follower, shootBackCell()),
+                waitMs(1000),
+                instant(() -> intakeTransferController.flowerIntakeUp()),
+                waitMs(200),
                 aimAndShoot(),
                 waitMs(WAIT_BEFORE_PARK_MS),
                 follow(follower, waitForUsThenPark())
@@ -146,11 +145,8 @@ public class Auto4 extends LinearOpMode {
         follower.setPose(start);
         follower.update();
 
-        ElapsedTime autoTimer = new ElapsedTime();
-
         try {
             waitForStart();
-            autoTimer.reset();
             schedule(autoRoutine());
 
             while (opModeIsActive()) {
@@ -167,23 +163,7 @@ public class Auto4 extends LinearOpMode {
                 if (shouldAutoAim) {
                     ManualDrive.driveOrHold(follower, new DrivePowers(0, 0, autoAimController.rotation));
                 }
-
-                panels.addData("target flywheel velocity", shooter.targetVelocity());
-                panels.addData("current flywheel velocity", shooter.currentVelocity());
-                telemetry.addData("auto time", autoTimer.seconds());
-                telemetry.addData("auto aim rotation", autoAimController.rotation);
-                telemetry.addData("x", robot.x());
-                telemetry.addData("y", robot.y());
-                telemetry.addData("heading", robot.heading());
-
-                if (follower.currentPath() != null) {
-                    telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
-                    telemetry.addData("Path number", follower.pathIndex());
-                }
-
-                panels.update(telemetry);
             }
-
         } finally {
             OpModeStorage.autonomousEndPose = follower.pose();
         }
@@ -199,6 +179,22 @@ public class Auto4 extends LinearOpMode {
 
     public Path pickUpFlowerPollen() {
         return line(approachFlowerPollen, pickUpFlowerPollen).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(pickUpFlowerPollenSegment1Target))).with(Constants.foresightConfig.maxPathSpeed.at(0.7));
+    }
+
+    public Path shiftFlowerPollen() {
+        return line(pickUpFlowerPollen, shiftFlowerPollen).constant(shiftFlowerPollen);
+    }
+
+    public Path unshiftFlowerPollen() {
+        return line(shiftFlowerPollen, pickUpFlowerPollen).constant(shiftFlowerPollen);
+    }
+
+    public Path backOffFlowerPollen() {
+        return line(pickUpFlowerPollen, backOffFlowerPollen).reverseTangent();
+    }
+
+    public Path pickUpFlowerPollenAgain() {
+        return line(backOffFlowerPollen, pickUpFlowerPollen).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(pickUpFlowerPollenSegment1Target))).with(Constants.foresightConfig.maxPathSpeed.at(0.7));
     }
 
     public Path shootBackCell() {

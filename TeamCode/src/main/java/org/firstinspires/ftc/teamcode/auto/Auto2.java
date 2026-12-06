@@ -17,18 +17,12 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.pedropathing.paths.interpolator.Interpolator;
 
-import com.bylazar.telemetry.Plugin;
-import com.bylazar.telemetry.TelemetryManager;
-import org.firstinspires.ftc.teamcode.hardware.Flywheel;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import static org.firstinspires.ftc.teamcode.Config.*;
 
 @Autonomous(name = "Auto2", group = "Autonomous")
 public class Auto2 extends LinearOpMode {
-
     private Follower follower;
-    private Flywheel flywheel;
-    private final TelemetryManager panels = Plugin.INSTANCE.getManager();
 
     private final Alliance alliance = currentAlliance;
 
@@ -53,7 +47,6 @@ public class Auto2 extends LinearOpMode {
     public void runOpMode() {
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
-        flywheel = new Flywheel(hardwareMap);
         follower.setPose(start);
         follower.update();
 
@@ -63,19 +56,6 @@ public class Auto2 extends LinearOpMode {
         while (opModeIsActive()) {
             follower.update();
             Scheduler.execute();
-
-            panels.addData("target flywheel velocity", 0);
-            panels.addData("current flywheel velocity", flywheel.getVelocity());
-            telemetry.addData("x", follower.pose().x());
-            telemetry.addData("y", follower.pose().y());
-            telemetry.addData("heading", follower.pose().heading());
-
-            if (follower.currentPath() != null) {
-                telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
-                telemetry.addData("Path number", follower.pathIndex());
-            }
-
-            panels.update(telemetry);
         }
     }
 

@@ -14,8 +14,6 @@ import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.*;
 import static com.pedropathing.ivy.groups.Groups.*;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-import com.bylazar.telemetry.Plugin;
-import com.bylazar.telemetry.TelemetryManager;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -30,7 +28,6 @@ import org.firstinspires.ftc.teamcode.controllers.OuttakeController;
 import org.firstinspires.ftc.teamcode.controllers.AutoAimController;
 @Autonomous(name = "Auto6", group = "Autonomous")
 public class Auto6 extends LinearOpMode {
-
     private static final long AIM_MS = 400;
     private static final long SHOT_FINISH_MS = 250;
     private static final double SETTLE_DISTANCE_IN = 1.5;
@@ -43,7 +40,6 @@ public class Auto6 extends LinearOpMode {
     private IntakeTransferController intakeTransferController;
     private OuttakeController outtakeController;
     private AutoShooter shooter;
-    private final TelemetryManager panels = Plugin.INSTANCE.getManager();
     private AutoAimController autoAimController;
     private Alliance.Hive currentTargetHive = null;
     private boolean shouldAutoAim = false;
@@ -120,11 +116,8 @@ public class Auto6 extends LinearOpMode {
         follower.setPose(start);
         follower.update();
 
-        ElapsedTime autoTimer = new ElapsedTime();
-
         try {
             waitForStart();
-            autoTimer.reset();
             schedule(autoRoutine());
 
             while (opModeIsActive()) {
@@ -141,23 +134,7 @@ public class Auto6 extends LinearOpMode {
                 if (shouldAutoAim) {
                     ManualDrive.driveOrHold(follower, new DrivePowers(0, 0, autoAimController.rotation));
                 }
-
-                panels.addData("target flywheel velocity", shooter.targetVelocity());
-                panels.addData("current flywheel velocity", shooter.currentVelocity());
-                telemetry.addData("auto time", autoTimer.seconds());
-                telemetry.addData("auto aim rotation", autoAimController.rotation);
-                telemetry.addData("x", robot.x());
-                telemetry.addData("y", robot.y());
-                telemetry.addData("heading", robot.heading());
-
-                if (follower.currentPath() != null) {
-                    telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
-                    telemetry.addData("Path number", follower.pathIndex());
-                }
-
-                panels.update(telemetry);
             }
-
         } finally {
             OpModeStorage.autonomousEndPose = follower.pose();
         }
