@@ -29,6 +29,8 @@ import org.firstinspires.ftc.teamcode.controllers.AutoAimController;
 
 @Autonomous(name = "Auto1", group = "Autonomous")
 public class Auto1 extends LinearOpMode {
+    private static final long FLOWER_TIMEOUT_MS = 4000;
+
     private static final long AIM_MS = 400;
     private static final long SHOT_FINISH_MS = 250;
     private static final double SETTLE_DISTANCE_IN = 1.5;
@@ -59,22 +61,22 @@ public class Auto1 extends LinearOpMode {
     private final Pose shootOneSegment1Target = poseFactory.of(87, 87, 0);
     private final Pose faceFlower = poseFactory.of(117, 95.1221, 1.9228);
     private final Pose faceFlowerSegment1Target = poseFactory.of(140.15, 96, 0);
-    private final Pose pushFlower = poseFactory.of(135, 95, 0);
+    private final Pose pushFlower = poseFactory.of(133.5, 95, 0);
     private final Pose pushFlowerSegment1Target = poseFactory.of(140.15, 95, 0);
-    private final Pose shiftFlower = poseFactory.of(135, 94, 0);
-    private final Pose backOffFlower = poseFactory.of(134, 95, 0);
-    private final Pose pushFlowerAgain = poseFactory.of(135, 95, 0);
+    private final Pose shiftFlower = poseFactory.of(133.5, 94, 0);
+    private final Pose backOffFlower = poseFactory.of(132.5, 95, 0);
+    private final Pose pushFlowerAgain = poseFactory.of(133.5, 95, 0);
     private final Pose pushFlowerAgainSegment1Target = poseFactory.of(140.15, 95, 0);
     private final Pose shootTwo = poseFactory.of(81, 8, -90);
     private final Pose shootTwoControl1 = poseFactory.of(114.9576, 28.3121, 0);
     private final Pose shootTwoSegment1Target = poseFactory.of(81, 57, 0);
     private final Pose approachFlowerPollen = poseFactory.of(95.5, 24, -85.2364);
     private final Pose approachFlowerPollenSegment1Target = poseFactory.of(96, 18, 0);
-    private final Pose pickUpFlowerPollen = poseFactory.of(95.5, 5.5, -93.719);
+    private final Pose pickUpFlowerPollen = poseFactory.of(95.5, 6.5, -93.719);
     private final Pose pickUpFlowerPollenSegment1Target = poseFactory.of(95.37, 1, 0);
-    private final Pose shiftFlowerPollen = poseFactory.of(94.5, 4.5, -90);
-    private final Pose backOffFlowerPollen = poseFactory.of(95.5, 6, -90);
-    private final Pose pickUpFlowerPollenAgain = poseFactory.of(95.5, 5, -93.719);
+    private final Pose shiftFlowerPollen = poseFactory.of(94.5, 6.5, -90);
+    private final Pose backOffFlowerPollen = poseFactory.of(95.5, 7, -90);
+    private final Pose pickUpFlowerPollenAgain = poseFactory.of(95.5, 6, -93.719);
     private final Pose pickUpFlowerPollenAgainSegment1Target = poseFactory.of(95.37, 2, 0);
     private final Pose shootThree = poseFactory.of(81, 8, -86.4965);
     private final Pose shootThreeSegment1Target = poseFactory.of(78, 57, 0);
@@ -97,12 +99,14 @@ public class Auto1 extends LinearOpMode {
                         waitMs(400),
                         instant(() -> intakeTransferController.flowerIntakeDown())
                 ),
-                follow(follower, faceFlower()),
-                follow(follower, pushFlower()),
-                follow(follower, shiftFlower()),
-                follow(follower, unshiftFlower()),
-                follow(follower, backOffFlower()),
-                follow(follower, pushFlowerAgain()),
+                flowerCollection(sequential(
+                        follow(follower, faceFlower()),
+                        follow(follower, pushFlower()),
+                        follow(follower, shiftFlower()),
+                        follow(follower, unshiftFlower()),
+                        follow(follower, backOffFlower()),
+                        follow(follower, pushFlowerAgain())
+                )),
                 waitMs(450),
                 instant(() -> {
                     currentTargetHive = REAR_CELL;
@@ -119,13 +123,15 @@ public class Auto1 extends LinearOpMode {
                         waitMs(300),
                         instant(() -> intakeTransferController.flowerIntakeDown())
                 ),
-                follow(follower, approachFlowerPollen()),
-                waitMs(150),
-                follow(follower, pickUpFlowerPollen()),
-                follow(follower, shiftFlowerPollen()),
-                follow(follower, unshiftFlowerPollen()),
-                follow(follower, backOffFlowerPollen()),
-                follow(follower, pickUpFlowerPollenAgain()),
+                flowerCollection(sequential(
+                        follow(follower, approachFlowerPollen()),
+                        waitMs(150),
+                        follow(follower, pickUpFlowerPollen()),
+                        follow(follower, shiftFlowerPollen()),
+                        follow(follower, unshiftFlowerPollen()),
+                        follow(follower, backOffFlowerPollen()),
+                        follow(follower, pickUpFlowerPollenAgain())
+                )),
                 waitMs(450),
                 instant(() -> currentTargetHive = REAR_CELL),
                 follow(follower, shootThree()),
@@ -265,4 +271,27 @@ public class Auto1 extends LinearOpMode {
     public Path parkAtEnd() {
         return line(shootThree, parkAtEnd).heading(Interpolator.piecewise().until(1, Interpolator.linear(parkAtEndSegment1Start, parkAtEndSegment1End)));
     }
+
+    private Command flowerCollection(Command collection) {
+        ElapsedTime timer = new ElapsedTime();
+
+        return sequential(
+                instant(timer::reset),
+
+                race(
+                        collection,
+                        waitUntil(() ->
+                                timer.milliseconds() >= FLOWER_TIMEOUT_MS
+                        )
+                ),
+
+                // Only stop the follower if the timeout actually occurred
+                instant(() -> {
+                    if (timer.milliseconds() >= FLOWER_TIMEOUT_MS) {
+                        follower.stop();
+                    }
+                })
+        );
+    }
+
 }
