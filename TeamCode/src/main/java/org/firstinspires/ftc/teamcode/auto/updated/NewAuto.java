@@ -1,155 +1,155 @@
-package org.firstinspires.ftc.teamcode.auto.updated;
-
-import static com.pedropathing.api.Paths.*;
-
-import com.pedropathing.api.PoseFactory;
-import com.pedropathing.drivetrain.DrivePowers;
-import com.pedropathing.follower.Follower;
-import com.pedropathing.follower.ManualDrive;
-import com.pedropathing.math.Pose;
-import com.pedropathing.paths.Path;
-import com.pedropathing.ivy.Command;
-import com.pedropathing.ivy.Scheduler;
-import static com.pedropathing.ivy.Scheduler.schedule;
-import static com.pedropathing.ivy.commands.Commands.*;
-import static com.pedropathing.ivy.groups.Groups.*;
-import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.util.ElapsedTime;
-import com.pedropathing.paths.interpolator.Interpolator;
-
-import org.firstinspires.ftc.teamcode.auto.AutoShooter;
-import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.util.OpModeStorage;
-
-import org.firstinspires.ftc.teamcode.controllers.IntakeTransferController;
-import static org.firstinspires.ftc.teamcode.Config.*;
-import org.firstinspires.ftc.teamcode.controllers.OuttakeController;
-import org.firstinspires.ftc.teamcode.controllers.AutoAimController;
-@Autonomous(name = "NewAuto", group = "Autonomous")
-public class NewAuto extends LinearOpMode {
-    private static final long AIM_MS = 400;
-    private static final long SHOT_FINISH_MS = 250;
-    private static final double SETTLE_DISTANCE_IN = 1.5;
-    private static final long SETTLE_TIMEOUT_MS = 1500;
-    private static final double REAR_SHOT_FLYWHEEL_VELOCITY = 1081;
-    private final ElapsedTime settleTimer = new ElapsedTime();
-
-    private Follower follower;
-
-    private IntakeTransferController intakeTransferController;
-    private OuttakeController outtakeController;
-    private AutoShooter shooter;
-    private AutoAimController autoAimController;
-    private Alliance.Hive currentTargetHive = null;
-    private boolean shouldAutoAim = false;
-
-    private final Alliance alliance = currentAlliance;
-
-    private final Alliance.Hive FRONT_CELL = alliance.TOP;
-    private final Alliance.Hive REAR_CELL = alliance.BOTTOM;
-
-    private final PoseFactory poseFactory = alliance == Alliance.BLUE
-            ? PoseFactory.degrees()
-            : PoseFactory.degrees().mirrorX(72).mirrorY(72);
-
-    private final Pose start = poseFactory.of(87, 3.6556, -90);
-    private final Pose hide = poseFactory.of(87, 65, -90);
-    private final Pose shootOne = poseFactory.of(87, 10, -90);
-    private final Pose shootOneSegment1Target = poseFactory.of(84, 57, 0);
-    private final Pose parkAtEnd = poseFactory.of(131.7856, 22, 23.8712);
-
-    public Command autoRoutine() {
-        return sequential(
-                instant(() -> {
-                    intakeTransferController.toggleForward();
-                    intakeTransferController.flowerIntakeUp();
-                    outtakeController.close();
-                }),
-                instant(() -> {
-                    currentTargetHive = REAR_CELL;
-                    shooter.setBaseVelocity(REAR_SHOT_FLYWHEEL_VELOCITY);
-                }),
-                follow(follower, hide()),
-                waitMs(22500),
-                aimAndShoot(),
-                waitMs(500),
-                follow(follower, parkAtEnd())
-        );
-    }
-
-    private Command aimAndShoot() {
-        return sequential(
-                instant(settleTimer::reset),
-                waitUntil(() -> follower.distanceToEndpoint() < SETTLE_DISTANCE_IN || settleTimer.milliseconds() > SETTLE_TIMEOUT_MS),
-                instant(() -> shouldAutoAim = true),
-                waitMs(AIM_MS),
-                gateShots(),
-                waitMs(SHOT_FINISH_MS),
-                instant(() -> {
-                    shouldAutoAim = false;
-                    currentTargetHive = null;
-                })
-        );
-    }
-
-    private Command gateShots() {
-        int opens = Math.max(1, AutoShooter.GATE_OPENS_PER_SHOOT);
-        Command[] steps = new Command[opens * 3 + (opens - 1)];
-        int i = 0;
-        for (int n = 0; n < opens; n++) {
-            if (n > 0) steps[i++] = waitMs(AutoShooter.SHOT_GAP_MS);
-            steps[i++] = instant(shooter::openGate);
-            steps[i++] = waitMs(AutoShooter.SHOT_OPEN_MS);
-            steps[i++] = instant(shooter::closeGate);
-        }
-        return sequential(steps);
-    }
-
-    @Override
-    public void runOpMode() {
-        Scheduler.reset();
-        follower = Constants.create(hardwareMap);
-        intakeTransferController = new IntakeTransferController(hardwareMap);
-        outtakeController = new OuttakeController(hardwareMap);
-        shooter = new AutoShooter(outtakeController);
-        autoAimController = new AutoAimController(hardwareMap);
-        follower.setPose(start);
-        follower.update();
-
-        try {
-            waitForStart();
-            schedule(autoRoutine());
-
-            while (opModeIsActive()) {
-                follower.update();
-                Scheduler.execute();
-
-                Pose robot = follower.pose();
-                if (currentTargetHive != null) {
-                    autoAimController.update(currentTargetHive, robot);
-                }
-                shooter.update();
-                intakeTransferController.update();
-
-                if (shouldAutoAim) {
-                    ManualDrive.driveOrHold(follower, new DrivePowers(0, 0, autoAimController.rotation));
-                }
-            }
-        } finally {
-            OpModeStorage.autonomousEndPose = follower.pose();
-        }
-    }
-
-    public Path hide() {
-        return line(start, hide).constant(hide);
-    }
-    public Path shootOne() {
-        return line(start, shootOne).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(shootOneSegment1Target).reverse()));
-    }
-
-    public Path parkAtEnd() {
-        return line(shootOne, parkAtEnd).tangent();
-    }
-}
+//package org.firstinspires.ftc.teamcode.auto.updated;
+//
+//import static com.pedropathing.api.Paths.*;
+//
+//import com.pedropathing.api.PoseFactory;
+//import com.pedropathing.drivetrain.DrivePowers;
+//import com.pedropathing.follower.Follower;
+//import com.pedropathing.follower.ManualDrive;
+//import com.pedropathing.math.Pose;
+//import com.pedropathing.paths.Path;
+//import com.pedropathing.ivy.Command;
+//import com.pedropathing.ivy.Scheduler;
+//import static com.pedropathing.ivy.Scheduler.schedule;
+//import static com.pedropathing.ivy.commands.Commands.*;
+//import static com.pedropathing.ivy.groups.Groups.*;
+//import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+//import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+//import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+//import com.qualcomm.robotcore.util.ElapsedTime;
+//import com.pedropathing.paths.interpolator.Interpolator;
+//
+//import org.firstinspires.ftc.teamcode.auto.AutoShooter;
+//import org.firstinspires.ftc.teamcode.pedro.Constants;
+//import org.firstinspires.ftc.teamcode.util.OpModeStorage;
+//
+//import org.firstinspires.ftc.teamcode.controllers.IntakeTransferController;
+//import static org.firstinspires.ftc.teamcode.Config.*;
+//import org.firstinspires.ftc.teamcode.controllers.OuttakeController;
+//import org.firstinspires.ftc.teamcode.controllers.AutoAimController;
+//@Autonomous(name = "Auto6", group = "Autonomous")
+//public class NewAuto extends LinearOpMode {
+//    private static final long AIM_MS = 400;
+//    private static final long SHOT_FINISH_MS = 250;
+//    private static final double SETTLE_DISTANCE_IN = 1.5;
+//    private static final long SETTLE_TIMEOUT_MS = 1500;
+//    private static final double REAR_SHOT_FLYWHEEL_VELOCITY = 1081;
+//    private final ElapsedTime settleTimer = new ElapsedTime();
+//
+//    private Follower follower;
+//
+//    private IntakeTransferController intakeTransferController;
+//    private OuttakeController outtakeController;
+//    private AutoShooter shooter;
+//    private AutoAimController autoAimController;
+//    private Alliance.Hive currentTargetHive = null;
+//    private boolean shouldAutoAim = false;
+//
+//    private final Alliance alliance = currentAlliance;
+//
+//    private final Alliance.Hive FRONT_CELL = alliance.TOP;
+//    private final Alliance.Hive REAR_CELL = alliance.BOTTOM;
+//
+//    private final PoseFactory poseFactory = alliance == Alliance.BLUE
+//            ? PoseFactory.degrees()
+//            : PoseFactory.degrees().mirrorX(72).mirrorY(72);
+//
+//    private final Pose start = poseFactory.of(87, 3.6556, -90);
+//    private final Pose hide = poseFactory.of(87, 65, -90);
+//    private final Pose shootOne = poseFactory.of(87, 10, -90);
+//    private final Pose shootOneSegment1Target = poseFactory.of(84, 57, 0);
+//    private final Pose parkAtEnd = poseFactory.of(131.7856, 22, 23.8712);
+//
+//    public Command autoRoutine() {
+//        return sequential(
+//                instant(() -> {
+//                    intakeTransferController.toggleForward();
+//                    intakeTransferController.flowerIntakeUp();
+//                    outtakeController.close();
+//                }),
+//                instant(() -> {
+//                    currentTargetHive = REAR_CELL;
+//                    shooter.setBaseVelocity(REAR_SHOT_FLYWHEEL_VELOCITY);
+//                }),
+//                follow(follower, hide()),
+//                waitMs(22500),
+//                aimAndShoot(),
+//                waitMs(500),
+//                follow(follower, parkAtEnd())
+//        );
+//    }
+//
+//    private Command aimAndShoot() {
+//        return sequential(
+//                instant(settleTimer::reset),
+//                waitUntil(() -> follower.distanceToEndpoint() < SETTLE_DISTANCE_IN || settleTimer.milliseconds() > SETTLE_TIMEOUT_MS),
+//                instant(() -> shouldAutoAim = true),
+//                waitMs(AIM_MS),
+//                gateShots(),
+//                waitMs(SHOT_FINISH_MS),
+//                instant(() -> {
+//                    shouldAutoAim = false;
+//                    currentTargetHive = null;
+//                })
+//        );
+//    }
+//
+//    private Command gateShots() {
+//        int opens = Math.max(1, AutoShooter.GATE_OPENS_PER_SHOOT);
+//        Command[] steps = new Command[opens * 3 + (opens - 1)];
+//        int i = 0;
+//        for (int n = 0; n < opens; n++) {
+//            if (n > 0) steps[i++] = waitMs(AutoShooter.SHOT_GAP_MS);
+//            steps[i++] = instant(shooter::openGate);
+//            steps[i++] = waitMs(AutoShooter.SHOT_OPEN_MS);
+//            steps[i++] = instant(shooter::closeGate);
+//        }
+//        return sequential(steps);
+//    }
+//
+//    @Override
+//    public void runOpMode() {
+//        Scheduler.reset();
+//        follower = Constants.create(hardwareMap);
+//        intakeTransferController = new IntakeTransferController(hardwareMap);
+//        outtakeController = new OuttakeController(hardwareMap);
+//        shooter = new AutoShooter(outtakeController);
+//        autoAimController = new AutoAimController(hardwareMap);
+//        follower.setPose(start);
+//        follower.update();
+//
+//        try {
+//            waitForStart();
+//            schedule(autoRoutine());
+//
+//            while (opModeIsActive()) {
+//                follower.update();
+//                Scheduler.execute();
+//
+//                Pose robot = follower.pose();
+//                if (currentTargetHive != null) {
+//                    autoAimController.update(currentTargetHive, robot);
+//                }
+//                shooter.update();
+//                intakeTransferController.update();
+//
+//                if (shouldAutoAim) {
+//                    ManualDrive.driveOrHold(follower, new DrivePowers(0, 0, autoAimController.rotation));
+//                }
+//            }
+//        } finally {
+//            OpModeStorage.autonomousEndPose = follower.pose();
+//        }
+//    }
+//
+//    public Path hide() {
+//        return line(start, hide).constant(hide);
+//    }
+//    public Path shootOne() {
+//        return line(start, shootOne).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(shootOneSegment1Target).reverse()));
+//    }
+//
+//    public Path parkAtEnd() {
+//        return line(shootOne, parkAtEnd).tangent();
+//    }
+//}
