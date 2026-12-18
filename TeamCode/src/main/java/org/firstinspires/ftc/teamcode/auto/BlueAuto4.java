@@ -1,6 +1,11 @@
+
 package org.firstinspires.ftc.teamcode.auto;
 
 import static com.pedropathing.api.Paths.*;
+import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.*;
+import static com.pedropathing.ivy.groups.Groups.*;
+import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.drivetrain.DrivePowers;
@@ -10,23 +15,21 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
-import static com.pedropathing.ivy.Scheduler.schedule;
-import static com.pedropathing.ivy.commands.Commands.*;
-import static com.pedropathing.ivy.groups.Groups.*;
-import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+import com.pedropathing.paths.interpolator.Interpolator;
+
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.util.ElapsedTime;
-import com.pedropathing.paths.interpolator.Interpolator;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.util.OpModeStorage;
-
 import org.firstinspires.ftc.teamcode.controllers.IntakeTransferController;
-import static org.firstinspires.ftc.teamcode.Config.*;
 import org.firstinspires.ftc.teamcode.controllers.OuttakeController;
 import org.firstinspires.ftc.teamcode.controllers.AutoAimController;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
+import org.firstinspires.ftc.teamcode.teleop.BallCounter;
+
+import static org.firstinspires.ftc.teamcode.Config.*;
 
 @Disabled
 @Autonomous(name = "BlueAuto4", group = "Autonomous")
@@ -43,9 +46,12 @@ public class BlueAuto4 extends LinearOpMode {
 
     private Follower follower;
 
+    private BallCounter ballCounter;
+
     private IntakeTransferController intakeTransferController;
     private OuttakeController outtakeController;
     private AutoAimController autoAimController;
+
     private Alliance.Hive currentTargetHive = null;
     private boolean shouldAutoAim = false;
 
@@ -64,7 +70,6 @@ public class BlueAuto4 extends LinearOpMode {
     private final Pose waitForUsThenPark = poseFactory.of(133.6, 26, -86.4);
     private final Pose waitForUsThenParkSegment1Target = poseFactory.of(135, 4, 0);
 
-    // Autonomous routine
     public Command autoRoutine() {
         return sequential(
                 instant(() -> {
@@ -99,6 +104,7 @@ public class BlueAuto4 extends LinearOpMode {
                         instant(() -> outtakeController.fire()),
                         waitMs(SHOT_OPEN_MS),
                         instant(() -> outtakeController.close()),
+                        instant(ballCounter::recordShot),
                         waitMs(SHOT_GAP_MS)
                 ), pollen),
                 waitMs(SHOT_FINISH_MS),
@@ -112,10 +118,18 @@ public class BlueAuto4 extends LinearOpMode {
     @Override
     public void runOpMode() {
         Scheduler.reset();
+
         follower = Constants.create(hardwareMap);
-        intakeTransferController = new IntakeTransferController(hardwareMap);
-        outtakeController = new OuttakeController(hardwareMap);
+
+        BallCounter ballCounter = new BallCounter(hardwareMap);
+        intakeTransferController =
+                new IntakeTransferController(hardwareMap, ballCounter);
+
+        outtakeController =
+                new OuttakeController(hardwareMap, ballCounter);
+
         autoAimController = new AutoAimController(hardwareMap);
+
         follower.setPose(start);
         follower.update();
 
@@ -123,6 +137,11 @@ public class BlueAuto4 extends LinearOpMode {
 
         try {
             waitForStart();
+
+            if (isStopRequested()) {
+                return;
+            }
+
             autoTimer.reset();
             schedule(autoRoutine());
 
@@ -131,13 +150,19 @@ public class BlueAuto4 extends LinearOpMode {
                 Scheduler.execute();
 
                 Pose robot = follower.pose();
+
                 if (currentTargetHive != null) {
                     autoAimController.update(currentTargetHive, robot);
                 }
+
                 outtakeController.update(currentTargetHive, robot);
+                intakeTransferController.update();
 
                 if (shouldAutoAim) {
-                    ManualDrive.driveOrHold(follower, new DrivePowers(0, 0, autoAimController.rotation));
+                    ManualDrive.driveOrHold(
+                            follower,
+                            new DrivePowers(0, 0, autoAimController.rotation)
+                    );
                 }
 
                 telemetry.addData("auto time", autoTimer.seconds());
@@ -145,6 +170,8 @@ public class BlueAuto4 extends LinearOpMode {
                 telemetry.addData("x", robot.x());
                 telemetry.addData("y", robot.y());
                 telemetry.addData("heading", robot.heading());
+                telemetry.addData("Balls Stored", ballCounter.ballCount);
+                telemetry.addData("Intake Full", ballCounter.isFull());
 
                 if (follower.currentPath() != null) {
                     telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
@@ -155,32 +182,47 @@ public class BlueAuto4 extends LinearOpMode {
             }
 
         } finally {
-            //robots stopping position carries over to teleop!
-            OpModeStorage.autonomousEndPose = follower.pose();
+            intakeTransferController.stop();
+
+            if (follower != null) {
+                OpModeStorage.autonomousEndPose = follower.pose();
+            }
         }
     }
 
     public Path waitThenShootPreloadsBackCell() {
-        return line(start, waitThenShootPreloadsBackCell).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(REAR_CELL.pose).reverse()));
+        return line(start, waitThenShootPreloadsBackCell)
+                .heading(Interpolator.piecewise()
+                        .until(1, Interpolator.facingPoint(REAR_CELL.pose).reverse()));
     }
 
     public Path holdForPartner() {
-        return line(waitThenShootPreloadsBackCell, holdForPartner).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(waitForUsThenWallFlowerSegment1Target)));
+        return line(waitThenShootPreloadsBackCell, holdForPartner)
+                .heading(Interpolator.piecewise()
+                        .until(1, Interpolator.facingPoint(waitForUsThenWallFlowerSegment1Target)));
     }
 
     public Path waitForUsThenWallFlower() {
-        return line(holdForPartner, waitForUsThenWallFlower).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(waitForUsThenWallFlowerSegment1Target)));
+        return line(holdForPartner, waitForUsThenWallFlower)
+                .heading(Interpolator.piecewise()
+                        .until(1, Interpolator.facingPoint(waitForUsThenWallFlowerSegment1Target)));
     }
 
     public Path shootFrontCell() {
-        return line(waitForUsThenWallFlower, shootFrontCell).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(FRONT_CELL.pose).reverse()));
+        return line(waitForUsThenWallFlower, shootFrontCell)
+                .heading(Interpolator.piecewise()
+                        .until(1, Interpolator.facingPoint(FRONT_CELL.pose).reverse()));
     }
 
     public Path clearFrontCell() {
-        return line(shootFrontCell, clearFrontCell).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(waitForUsThenParkSegment1Target)));
+        return line(shootFrontCell, clearFrontCell)
+                .heading(Interpolator.piecewise()
+                        .until(1, Interpolator.facingPoint(waitForUsThenParkSegment1Target)));
     }
 
     public Path waitForUsThenPark() {
-        return line(clearFrontCell, waitForUsThenPark).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(waitForUsThenParkSegment1Target)));
+        return line(clearFrontCell, waitForUsThenPark)
+                .heading(Interpolator.piecewise()
+                        .until(1, Interpolator.facingPoint(waitForUsThenParkSegment1Target)));
     }
 }

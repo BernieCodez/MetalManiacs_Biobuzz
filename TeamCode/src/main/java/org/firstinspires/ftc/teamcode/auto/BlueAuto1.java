@@ -1,6 +1,11 @@
+
 package org.firstinspires.ftc.teamcode.auto;
 
 import static com.pedropathing.api.Paths.*;
+import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.*;
+import static com.pedropathing.ivy.groups.Groups.*;
+import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.drivetrain.DrivePowers;
@@ -10,23 +15,21 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
-import static com.pedropathing.ivy.Scheduler.schedule;
-import static com.pedropathing.ivy.commands.Commands.*;
-import static com.pedropathing.ivy.groups.Groups.*;
-import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+import com.pedropathing.paths.interpolator.Interpolator;
+
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.util.ElapsedTime;
-import com.pedropathing.paths.interpolator.Interpolator;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.util.OpModeStorage;
-
 import org.firstinspires.ftc.teamcode.controllers.IntakeTransferController;
-import static org.firstinspires.ftc.teamcode.Config.*;
 import org.firstinspires.ftc.teamcode.controllers.OuttakeController;
 import org.firstinspires.ftc.teamcode.controllers.AutoAimController;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
+import org.firstinspires.ftc.teamcode.teleop.BallCounter;
+
+import static org.firstinspires.ftc.teamcode.Config.*;
 
 @Disabled
 @Autonomous(name = "BlueAuto1", group = "Autonomous")
@@ -39,9 +42,12 @@ public class BlueAuto1 extends LinearOpMode {
 
     private Follower follower;
 
+    private BallCounter ballCounter;
+
     private IntakeTransferController intakeTransferController;
     private OuttakeController outtakeController;
     private AutoAimController autoAimController;
+
     private Alliance.Hive currentTargetHive = null;
     private boolean shouldAutoAim = false;
 
@@ -68,7 +74,6 @@ public class BlueAuto1 extends LinearOpMode {
     private final Pose pickUpFlowerPollen2Segment1Target = poseFactory.of(134.7, 99, 0);
     private final Pose parkAtEnd = poseFactory.of(131.589, 21.4783, -89.854);
 
-    // Autonomous routine
     public Command autoRoutine() {
         return sequential(
                 instant(() -> {
@@ -108,6 +113,7 @@ public class BlueAuto1 extends LinearOpMode {
                         instant(() -> outtakeController.fire()),
                         waitMs(SHOT_OPEN_MS),
                         instant(() -> outtakeController.close()),
+                        instant(ballCounter::recordShot),
                         waitMs(SHOT_GAP_MS)
                 ), pollen),
                 waitMs(SHOT_FINISH_MS),
@@ -121,10 +127,18 @@ public class BlueAuto1 extends LinearOpMode {
     @Override
     public void runOpMode() {
         Scheduler.reset();
+
         follower = Constants.create(hardwareMap);
-        intakeTransferController = new IntakeTransferController(hardwareMap);
-        outtakeController = new OuttakeController(hardwareMap);
+
+        BallCounter ballCounter = new BallCounter(hardwareMap);
+        intakeTransferController =
+                new IntakeTransferController(hardwareMap, ballCounter);
+
+        outtakeController =
+                new OuttakeController(hardwareMap, ballCounter);
+
         autoAimController = new AutoAimController(hardwareMap);
+
         follower.setPose(start);
         follower.update();
 
@@ -132,6 +146,11 @@ public class BlueAuto1 extends LinearOpMode {
 
         try {
             waitForStart();
+
+            if (isStopRequested()) {
+                return;
+            }
+
             autoTimer.reset();
             schedule(autoRoutine());
 
@@ -140,13 +159,19 @@ public class BlueAuto1 extends LinearOpMode {
                 Scheduler.execute();
 
                 Pose robot = follower.pose();
+
                 if (currentTargetHive != null) {
                     autoAimController.update(currentTargetHive, robot);
                 }
+
                 outtakeController.update(currentTargetHive, robot);
+                intakeTransferController.update();
 
                 if (shouldAutoAim) {
-                    ManualDrive.driveOrHold(follower, new DrivePowers(0, 0, autoAimController.rotation));
+                    ManualDrive.driveOrHold(
+                            follower,
+                            new DrivePowers(0, 0, autoAimController.rotation)
+                    );
                 }
 
                 telemetry.addData("auto time", autoTimer.seconds());
@@ -154,6 +179,8 @@ public class BlueAuto1 extends LinearOpMode {
                 telemetry.addData("x", robot.x());
                 telemetry.addData("y", robot.y());
                 telemetry.addData("heading", robot.heading());
+                telemetry.addData("Balls Stored", ballCounter.ballCount);
+                telemetry.addData("Intake Full", ballCounter.isFull());
 
                 if (follower.currentPath() != null) {
                     telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
@@ -164,37 +191,54 @@ public class BlueAuto1 extends LinearOpMode {
             }
 
         } finally {
-            //robots stopping position carries over to teleop!
-            OpModeStorage.autonomousEndPose = follower.pose();
+            intakeTransferController.stop();
+
+            if (follower != null) {
+                OpModeStorage.autonomousEndPose = follower.pose();
+            }
         }
     }
 
     public Path shootOne() {
-        return line(start, shootOne).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(FRONT_CELL.pose).reverse()));
+        return line(start, shootOne)
+                .heading(Interpolator.piecewise()
+                        .until(1, Interpolator.facingPoint(FRONT_CELL.pose).reverse()));
     }
 
     public Path pickUpPollen() {
-        return curve(shootOne, pickUpPollenControl1, pickUpPollen).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(pickUpPollenSegment1Target)));
+        return curve(shootOne, pickUpPollenControl1, pickUpPollen)
+                .heading(Interpolator.piecewise()
+                        .until(1, Interpolator.facingPoint(pickUpPollenSegment1Target)));
     }
 
     public Path pickUpPollen2() {
-        return line(pickUpPollen, pickUpPollen2).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(pickUpPollen2Segment1Target)));
+        return line(pickUpPollen, pickUpPollen2)
+                .heading(Interpolator.piecewise()
+                        .until(1, Interpolator.facingPoint(pickUpPollen2Segment1Target)));
     }
 
     public Path shootTwo() {
-        return curve(pickUpPollen2, shootTwoControl1, shootTwoControl2, shootTwo).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(REAR_CELL.pose).reverse()));
+        return curve(pickUpPollen2, shootTwoControl1, shootTwoControl2, shootTwo)
+                .heading(Interpolator.piecewise()
+                        .until(1, Interpolator.facingPoint(REAR_CELL.pose).reverse()));
     }
 
     public Path pickUpFlowerPollen() {
-        return line(shootTwo, pickUpFlowerPollen).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(pickUpFlowerPollenSegment1Target)));
+        return line(shootTwo, pickUpFlowerPollen)
+                .heading(Interpolator.piecewise()
+                        .until(1, Interpolator.facingPoint(pickUpFlowerPollenSegment1Target)));
     }
 
     public Path shootThree() {
-        return line(pickUpFlowerPollen, shootThree).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(REAR_CELL.pose).reverse()));
+        return line(pickUpFlowerPollen, shootThree)
+                .heading(Interpolator.piecewise()
+                        .until(1, Interpolator.facingPoint(REAR_CELL.pose).reverse()));
     }
 
     public Path pickUpFlowerPollen2() {
-        return curve(shootThree, pickUpFlowerPollen2Control1, pickUpFlowerPollen2).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(pickUpFlowerPollen2Segment1Target)));
+        return curve(shootThree, pickUpFlowerPollen2Control1, pickUpFlowerPollen2)
+                .heading(Interpolator.piecewise()
+                        .until(1, Interpolator.facingPoint(pickUpFlowerPollen2Segment1Target)));
     }
 
     public Path parkAtEnd() {

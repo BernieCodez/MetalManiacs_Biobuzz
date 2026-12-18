@@ -20,7 +20,8 @@ import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 
 @Disabled
 @Autonomous(name = "WeWillRockYouDance", group = "Autonomous")
-public class WeWillRockYouDance extends LinearOpMode {
+public class
+WeWillRockYouDance extends LinearOpMode {
 
     private Follower follower;
 

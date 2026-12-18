@@ -1,4 +1,5 @@
 package org.firstinspires.ftc.teamcode.test;
+import org.firstinspires.ftc.teamcode.teleop.BallCounter;
 
 import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.panels.Panels;
@@ -26,6 +27,7 @@ import org.firstinspires.ftc.teamcode.util.RumbleGamepad;
 @Configurable
 @TeleOp(name = "Outtake Graph Test", group = "A - Test")
 public class OuttakeGraphTest extends LinearOpMode {
+    private BallCounter ballCounter;
     private OuttakeController outtake;
     private RumbleGamepad driver;
     private IntakeTransfer intakeTransfer;
@@ -35,9 +37,10 @@ public class OuttakeGraphTest extends LinearOpMode {
 
     @Override
     public void runOpMode() {
+        ballCounter = new BallCounter(hardwareMap);
 
         driver = new RumbleGamepad(gamepad1);
-        outtake = new OuttakeController(hardwareMap);
+        outtake = new OuttakeController(hardwareMap,ballCounter);
         intakeTransfer = new IntakeTransfer(hardwareMap);
 
         telemetry.addLine("Outtake Controller");

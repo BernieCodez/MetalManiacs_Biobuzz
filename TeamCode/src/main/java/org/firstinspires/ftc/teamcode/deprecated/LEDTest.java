@@ -1,6 +1,7 @@
 // Only for teleop testing
 
 package org.firstinspires.ftc.teamcode.deprecated;
+import org.firstinspires.ftc.teamcode.teleop.BallCounter;
 
 import org.firstinspires.ftc.teamcode.prism.GoBildaPrismDriver.LayerHeight;
 
@@ -12,6 +13,7 @@ import org.firstinspires.ftc.teamcode.prism.Color;
 import org.firstinspires.ftc.teamcode.prism.GoBildaPrismDriver;
 import org.firstinspires.ftc.teamcode.prism.PrismAnimations;
 import org.firstinspires.ftc.teamcode.controllers.OuttakeController;
+import org.firstinspires.ftc.teamcode.teleop.BallCounter;
 import org.firstinspires.ftc.teamcode.util.RumbleGamepad;
 
 import java.util.ArrayList;
@@ -19,6 +21,7 @@ import java.util.List;
 @Deprecated
 @TeleOp(name = "ElementArrayCheck", group = "Test")
 public class LEDTest extends LinearOpMode {
+    private BallCounter ballCounter;
 
     private GoBildaPrismDriver prism;
     private OuttakeController outtake;
@@ -39,6 +42,7 @@ public class LEDTest extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
+        ballCounter = new BallCounter(hardwareMap);
 
         prism = hardwareMap.get(
                 GoBildaPrismDriver.class,
@@ -47,7 +51,7 @@ public class LEDTest extends LinearOpMode {
 
         prism.setStripLength(TOTAL_LEDS);
 
-        outtake = new OuttakeController(hardwareMap);
+        outtake = new OuttakeController(hardwareMap,ballCounter);
 
         driver = new RumbleGamepad(gamepad1);
 

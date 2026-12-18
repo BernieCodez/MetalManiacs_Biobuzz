@@ -66,16 +66,15 @@ public class BatteryTestDriveCode extends OpMode {
     public double odometryMultiplier = 1.152;
     public DcMotorEx frontLeft, frontRight, backLeft, backRight;
     private boolean shouldOuttake = false;
-
+    BallCounter ballCounter = new BallCounter(hardwareMap);
     @Override
     public void init() {
         follower = Constants.create(hardwareMap);
         driver = new RumbleGamepad(gamepad1);
         autoAim = new AutoAimController(hardwareMap);
-        outtake = new OuttakeController(hardwareMap);
+        outtake = new OuttakeController(hardwareMap, ballCounter);
         rumble = new RumbleController(driver);
-        intakeTransfer = new IntakeTransferController(hardwareMap);
-        user = Drivers.activeDriver;
+        intakeTransfer = new IntakeTransferController(hardwareMap, ballCounter);        user = Drivers.activeDriver;
         prism = new LED(hardwareMap);
 
         frontLeft = hardwareMap.get(DcMotorEx.class, "frontLeft");

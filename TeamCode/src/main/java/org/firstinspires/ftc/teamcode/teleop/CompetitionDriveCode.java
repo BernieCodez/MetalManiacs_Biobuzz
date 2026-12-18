@@ -45,6 +45,7 @@ import org.firstinspires.ftc.teamcode.util.RumbleGamepad;
 @TeleOp(name = "Competition Drive Code", group = "A - Competition")
 public class CompetitionDriveCode extends OpMode {
 
+
     RumbleController rumble;
     Chassis chassis;
     IntakeTransferController intakeTransfer;
@@ -68,16 +69,16 @@ public class CompetitionDriveCode extends OpMode {
 
     public double odometryMultiplier = 1.152;
 
+    BallCounter ballCounter;
     @Override
     public void init() {
         follower = Constants.create(hardwareMap);
         driver = new RumbleGamepad(gamepad1);
+        ballCounter = new BallCounter(hardwareMap);
         autoAim = new AutoAimController(hardwareMap);
-        outtake = new OuttakeController(hardwareMap);
-        rumble = new RumbleController(driver);
+        outtake = new OuttakeController(hardwareMap, ballCounter);        rumble = new RumbleController(driver);
         chassis = new Chassis(hardwareMap);
-        intakeTransfer = new IntakeTransferController(hardwareMap);
-        user = Drivers.activeDriver;
+        intakeTransfer = new IntakeTransferController(hardwareMap, ballCounter);        user = Drivers.activeDriver;
         prism = new LED(hardwareMap);
     }
 
@@ -151,6 +152,8 @@ public class CompetitionDriveCode extends OpMode {
         }
         outtake.update(activeHive, robot);
 
+
+
         //INTAKE & TRANSFER
         if (driver.wasJustPressed(user.INTAKE_FORWARD)){
             intakeTransfer.toggleForward();
@@ -214,6 +217,17 @@ public class CompetitionDriveCode extends OpMode {
         }
 
         //DRIVER ESSENTIAL TELEMETRY
+        telemetry.addData("Balls Stored", outtake.getBallCount());
+        telemetry.addData("Intake Full", ballCounter.isFull());
+        String[] detectedColors = ballCounter.getDetectedBallColors();
+
+        telemetry.addData("Visible Balls", detectedColors.length);
+
+        for (int i = 0; i < detectedColors.length; i++) {
+            telemetry.addData("Ball " + (i + 1), detectedColors[i]);
+        }
+        telemetry.addData("Flywheel Velocity", outtake.flywheel.getVelocity());
+        telemetry.addData("Flywheel Target", outtake.flywheel.getTargetVelocity());
         telemetry.addData("Auto Aim", shouldAutoAim);
         telemetry.addData("Field Centric", fieldCentric);
         String allianceName = alliance == Alliance.BLUE ? "Blue" : "Red";

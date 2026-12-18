@@ -1,4 +1,5 @@
 package org.firstinspires.ftc.teamcode.auto.updated;
+import org.firstinspires.ftc.teamcode.teleop.BallCounter;
 
 import static com.pedropathing.api.Paths.*;
 
@@ -23,6 +24,7 @@ import com.pedropathing.paths.interpolator.Interpolator;
 
 import org.firstinspires.ftc.teamcode.auto.AutoShooter;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.teleop.BallCounter;
 import org.firstinspires.ftc.teamcode.util.OpModeStorage;
 
 import org.firstinspires.ftc.teamcode.controllers.IntakeTransferController;
@@ -32,6 +34,7 @@ import org.firstinspires.ftc.teamcode.controllers.AutoAimController;
 
 @Autonomous(name = "Audience Collect Flower No Shoot (Shoot Second) v32", group = "Autonomous") //BOTTOM BTW SHOOT NON NECTAR SIDE
 public class AudiencePreloadCollect extends LinearOpMode {
+    private BallCounter ballCounter;
 
     private static final long AIM_MS = 400;
     private static final long SHOT_FINISH_MS = 250;
@@ -176,8 +179,12 @@ public class AudiencePreloadCollect extends LinearOpMode {
     public void runOpMode() {
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
-        intakeTransfer = new IntakeTransferController(hardwareMap);
-        outtake = new OuttakeController(hardwareMap);
+        ballCounter = new BallCounter(hardwareMap);
+
+        intakeTransfer = new IntakeTransferController(hardwareMap, ballCounter);
+        outtake = new OuttakeController(hardwareMap, ballCounter);
+        intakeTransfer = new IntakeTransferController(hardwareMap, ballCounter);
+        outtake = new OuttakeController(hardwareMap, ballCounter);
         shooter = new AutoShooter(outtake);
         autoAim = new AutoAimController(hardwareMap);
         follower.setPose(start);

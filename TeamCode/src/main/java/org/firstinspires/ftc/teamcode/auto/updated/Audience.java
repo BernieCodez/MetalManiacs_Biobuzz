@@ -1,4 +1,5 @@
 package org.firstinspires.ftc.teamcode.auto.updated;
+import org.firstinspires.ftc.teamcode.teleop.BallCounter;
 
 import static com.pedropathing.api.Paths.*;
 
@@ -32,7 +33,7 @@ import org.firstinspires.ftc.teamcode.controllers.AutoAimController;
 
 @Autonomous(name = "Audience (Shoot Second) v32", group = "Autonomous") //BOTTOM BTW SHOOT NON NECTAR SIDE
 public class Audience extends LinearOpMode {
-
+    private BallCounter ballCounter;
     private static final long AIM_MS = 400;
     private static final long SHOT_FINISH_MS = 250;
     private static final double CYCLE_TIME = 2000;
@@ -175,8 +176,8 @@ public class Audience extends LinearOpMode {
     public void runOpMode() {
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
-        intakeTransfer = new IntakeTransferController(hardwareMap);
-        outtake = new OuttakeController(hardwareMap);
+        intakeTransfer = new IntakeTransferController(hardwareMap, ballCounter);
+        outtake = new OuttakeController(hardwareMap, ballCounter);
         shooter = new AutoShooter(outtake);
         autoAim = new AutoAimController(hardwareMap);
         follower.setPose(start);
