@@ -47,6 +47,9 @@ public class RunFlywheelsPID extends LinearOpMode {
             }
             tps = Math.max(MIN_VELOCITY, Math.min(tps, MAX_VELOCITY));
 
+
+
+            
             flywheel.setVelocity(tps);
             intakeTransfer.setPower(1);
 

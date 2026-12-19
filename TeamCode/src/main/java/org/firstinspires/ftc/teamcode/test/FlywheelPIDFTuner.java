@@ -1,3 +1,4 @@
+
 package org.firstinspires.ftc.teamcode.test;
 
 import com.bylazar.configurables.annotations.Configurable;
@@ -16,8 +17,8 @@ import static org.firstinspires.ftc.teamcode.Config.*;
 import org.firstinspires.ftc.teamcode.hardware.Gate;
 import org.firstinspires.ftc.teamcode.hardware.IntakeTransfer;
 import org.firstinspires.ftc.teamcode.util.RumbleGamepad;
-
 //v uncommenting this will hide it on the driver station
+@Disabled
 
 @Configurable
 @TeleOp(name = "Raw Flywheel PIDF Tuner", group = "B - Test")
