@@ -221,13 +221,17 @@ public class CompetitionDriveCode extends OpMode {
         telemetry.addData("Alliance", allianceName);
         String speedMode = driveSpeedMultiplier == 1 ? "Fast" : "Slow";
         telemetry.addData("Speed",speedMode);
+        telemetry.addData("Left Flywheel", outtake.flywheel.getLeftVelocity());
+        telemetry.addData("Right Flywheel", outtake.flywheel.getRightVelocity());
+        telemetry.addData("Intake Transfer Current", intakeTransfer.getCurrent());
+        telemetry.addData("Flywheel Current", outtake.getCurrent());
 
         //DEBUG TELEMETRY
 
-//        telemetry.addData("Front Right Current", chassis.frontRight.getCurrent(CurrentUnit.AMPS));
-//        telemetry.addData("Front Left Current", chassis.frontLeft.getCurrent(CurrentUnit.AMPS));
-//        telemetry.addData("Back Left Current", chassis.backLeft.getCurrent(CurrentUnit.AMPS));
-//        telemetry.addData("Back Right Current", chassis.backRight.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("Front Right Current", chassis.frontRight.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("Front Left Current", chassis.frontLeft.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("Back Left Current", chassis.backLeft.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("Back Right Current", chassis.backRight.getCurrent(CurrentUnit.AMPS));
 //        telemetry.addLine();
 //        telemetry.addData("Robot X", robot.x());
 //        telemetry.addData("Robot Y", robot.y());
