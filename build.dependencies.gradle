@@ -28,5 +28,5 @@ dependencies {
     implementation "com.bylazar:fullpanels:1.0.20"
 
     //Sloth
-    implementation "dev.frozenmilk.sinister:Sloth:0.3.2"
+//    implementation "dev.frozenmilk.sinister:Sloth:0.3.2"
 }
