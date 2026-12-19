@@ -23,22 +23,64 @@ public class BallCounter {
         limelight.pipelineSwitch(0);
         limelight.start();
     }
+    public boolean hasValidResult() {
+        LLResult result = limelight.getLatestResult();
+        return result != null && result.isValid();
+    }
 
     // Get data from Limelight
     public double[] getDetectionData() {
         LLResult result = limelight.getLatestResult();
 
-        if (result == null || !result.isValid()) {
+        if (result == null) {
             return new double[0];
         }
 
         double[] data = result.getPythonOutput();
 
-        if (data == null) {
+        if (data == null || data.length == 0) {
             return new double[0];
         }
 
         return data;
+    }
+    public String getPythonOutputDebug() {
+        LLResult result = limelight.getLatestResult();
+
+        if (result == null) {
+            return "No result";
+        }
+
+        double[] data = result.getPythonOutput();
+
+        if (data == null) {
+            return "No Python output";
+        }
+
+        return java.util.Arrays.toString(data);
+    }
+    public int getPythonOutputLength() {
+        LLResult result = limelight.getLatestResult();
+
+        if (result == null) {
+            return -1;
+        }
+
+        double[] data = result.getPythonOutput();
+
+        return data == null ? -1 : data.length;
+    }
+    public int getPipelineIndex() {
+        LLResult result = limelight.getLatestResult();
+
+        if (result == null) {
+            return -1;
+        }
+
+        return result.getPipelineIndex();
+    }
+    public boolean isResultNull() {
+        return limelight.getLatestResult() == null;
     }
 
     // Get number of detections

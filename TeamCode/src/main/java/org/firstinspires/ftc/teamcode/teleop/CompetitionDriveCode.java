@@ -75,7 +75,7 @@ public class CompetitionDriveCode extends OpMode {
         follower = Constants.create(hardwareMap);
         driver = new RumbleGamepad(gamepad1);
         ballCounter = new BallCounter(hardwareMap);
-        autoAim = new AutoAimController(hardwareMap);
+       //autoAim = new AutoAimController(hardwareMap);
         outtake = new OuttakeController(hardwareMap, ballCounter);        rumble = new RumbleController(driver);
         chassis = new Chassis(hardwareMap);
         intakeTransfer = new IntakeTransferController(hardwareMap, ballCounter);        user = Drivers.activeDriver;
@@ -129,7 +129,7 @@ public class CompetitionDriveCode extends OpMode {
 //        }
 
         activeHive = getTargetHive(alliance, robot);
-        autoAim.update(activeHive, robot);//autoaim must update before outtake because it fetches limelight info!
+        //autoAim.update(activeHive, robot);//autoaim must update before outtake because it fetches limelight info!
 
         //TURN 180
         if (driver.wasJustPressed(user.TURN_180)) {
@@ -216,7 +216,21 @@ public class CompetitionDriveCode extends OpMode {
             ManualDrive.driveOrHold(follower, powers);
         }
 
-        //DRIVER ESSENTIAL TELEMETRY
+        //DRIVER ESSENTIAL TELEMETRY//
+        telemetry.addData("Detection Data", ballCounter.getPythonOutputDebug());
+        telemetry.addData("Python Data",
+                ballCounter.getPythonOutputDebug());
+        telemetry.addData("Python Output Length",
+                ballCounter.getPythonOutputLength());
+        telemetry.addData("Pipeline Index",
+                ballCounter.getPipelineIndex());
+        telemetry.addData("Limelight Result Null",
+                ballCounter.isResultNull());
+        telemetry.addData("Valid Limelight Result",
+                ballCounter.hasValidResult());
+
+        telemetry.addData("Detection Count",
+                ballCounter.getDetectionCount());
         telemetry.addData("Balls Stored", outtake.getBallCount());
         telemetry.addData("Intake Full", ballCounter.isFull());
         String[] detectedColors = ballCounter.getDetectedBallColors();
@@ -274,7 +288,7 @@ public class CompetitionDriveCode extends OpMode {
 
         //DRIVER FEEDBACK
         rumble.update(intakeTransfer.isOn());
-        prism.update(autoAim.isAprilTag(),allianceName);
+        prism.update(false,allianceName);
     }
 
     @Override
