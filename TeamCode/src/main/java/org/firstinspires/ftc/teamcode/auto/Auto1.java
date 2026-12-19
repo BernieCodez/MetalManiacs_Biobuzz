@@ -52,9 +52,6 @@ public class Auto1 extends LinearOpMode {
     private AutoShooter shooter;
     private AutoAimController autoAimController;
     private AutonomousController auto;
-
-    private BallCounter ballCounter;
-
     private Alliance.Hive currentTargetHive = null;
     private boolean shouldAutoAim = false;
 
@@ -184,12 +181,11 @@ public class Auto1 extends LinearOpMode {
         follower = Constants.create(hardwareMap);
 
         auto = new AutonomousController(follower);
-        BallCounter ballCounter = new BallCounter(hardwareMap);
         intakeTransferController =
-                new IntakeTransferController(hardwareMap, ballCounter);
+                new IntakeTransferController(hardwareMap);
 
         outtakeController =
-                new OuttakeController(hardwareMap, ballCounter);
+                new OuttakeController(hardwareMap);
 
         intakeTransferController = new IntakeTransferController(hardwareMap);
         outtakeController = new OuttakeController(hardwareMap);
