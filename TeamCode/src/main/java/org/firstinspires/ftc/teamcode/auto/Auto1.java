@@ -1,12 +1,6 @@
-
 package org.firstinspires.ftc.teamcode.auto;
 
 import static com.pedropathing.api.Paths.*;
-import static com.pedropathing.ivy.Scheduler.schedule;
-import static com.pedropathing.ivy.commands.Commands.*;
-import static com.pedropathing.ivy.groups.Groups.*;
-import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-import static org.firstinspires.ftc.teamcode.Config.*;
 
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.drivetrain.DrivePowers;
@@ -25,7 +19,6 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.pedropathing.paths.interpolator.Interpolator;
 
-import org.firstinspires.ftc.teamcode.controllers.AutonomousController;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.util.OpModeStorage;
 
@@ -36,8 +29,6 @@ import org.firstinspires.ftc.teamcode.controllers.AutoAimController;
 
 @Autonomous(name = "Auto1", group = "Autonomous")
 public class Auto1 extends LinearOpMode {
-    private static final long FLOWER_TIMEOUT_MS = 4000;
-
     private static final long AIM_MS = 400;
     private static final long SHOT_FINISH_MS = 250;
     private static final double SETTLE_DISTANCE_IN = 1.5;
@@ -51,7 +42,6 @@ public class Auto1 extends LinearOpMode {
     private OuttakeController outtakeController;
     private AutoShooter shooter;
     private AutoAimController autoAimController;
-    private AutonomousController auto;
     private Alliance.Hive currentTargetHive = null;
     private boolean shouldAutoAim = false;
 
@@ -69,22 +59,22 @@ public class Auto1 extends LinearOpMode {
     private final Pose shootOneSegment1Target = poseFactory.of(87, 87, 0);
     private final Pose faceFlower = poseFactory.of(117, 95.1221, 1.9228);
     private final Pose faceFlowerSegment1Target = poseFactory.of(140.15, 96, 0);
-    private final Pose pushFlower = poseFactory.of(140, 95, 0);//x was 133.5
+    private final Pose pushFlower = poseFactory.of(135, 95, 0);
     private final Pose pushFlowerSegment1Target = poseFactory.of(140.15, 95, 0);
-    private final Pose shiftFlower = poseFactory.of(133.5, 94, 0);
-    private final Pose backOffFlower = poseFactory.of(132.5, 95, 0);
-    private final Pose pushFlowerAgain = poseFactory.of(133.5, 95, 0);
+    private final Pose shiftFlower = poseFactory.of(135, 94, 0);
+    private final Pose backOffFlower = poseFactory.of(134, 95, 0);
+    private final Pose pushFlowerAgain = poseFactory.of(135, 95, 0);
     private final Pose pushFlowerAgainSegment1Target = poseFactory.of(140.15, 95, 0);
     private final Pose shootTwo = poseFactory.of(81, 8, -90);
     private final Pose shootTwoControl1 = poseFactory.of(114.9576, 28.3121, 0);
     private final Pose shootTwoSegment1Target = poseFactory.of(81, 57, 0);
     private final Pose approachFlowerPollen = poseFactory.of(95.5, 24, -85.2364);
     private final Pose approachFlowerPollenSegment1Target = poseFactory.of(96, 18, 0);
-    private final Pose pickUpFlowerPollen = poseFactory.of(95.5, 0, -93.719);//y was 6.5
+    private final Pose pickUpFlowerPollen = poseFactory.of(95.5, 5.5, -93.719);
     private final Pose pickUpFlowerPollenSegment1Target = poseFactory.of(95.37, 1, 0);
-    private final Pose shiftFlowerPollen = poseFactory.of(94.5, 6.5, -90);
-    private final Pose backOffFlowerPollen = poseFactory.of(95.5, 7, -90);
-    private final Pose pickUpFlowerPollenAgain = poseFactory.of(95.5, 6, -93.719);
+    private final Pose shiftFlowerPollen = poseFactory.of(94.5, 4.5, -90);
+    private final Pose backOffFlowerPollen = poseFactory.of(95.5, 6, -90);
+    private final Pose pickUpFlowerPollenAgain = poseFactory.of(95.5, 5, -93.719);
     private final Pose pickUpFlowerPollenAgainSegment1Target = poseFactory.of(95.37, 2, 0);
     private final Pose shootThree = poseFactory.of(81, 8, -86.4965);
     private final Pose shootThreeSegment1Target = poseFactory.of(78, 57, 0);
@@ -108,7 +98,8 @@ public class Auto1 extends LinearOpMode {
                         instant(() -> intakeTransferController.flowerIntakeDown())
                 ),
                 follow(follower, faceFlower()),
-                auto.followWithJamDetection(pushFlower(), shiftFlower()),
+                follow(follower, pushFlower()),
+                follow(follower, shiftFlower()),
                 follow(follower, unshiftFlower()),
                 follow(follower, backOffFlower()),
                 follow(follower, pushFlowerAgain()),
@@ -130,7 +121,8 @@ public class Auto1 extends LinearOpMode {
                 ),
                 follow(follower, approachFlowerPollen()),
                 waitMs(150),
-                auto.followWithJamDetection(pickUpFlowerPollen(), shiftFlowerPollen()),
+                follow(follower, pickUpFlowerPollen()),
+                follow(follower, shiftFlowerPollen()),
                 follow(follower, unshiftFlowerPollen()),
                 follow(follower, backOffFlowerPollen()),
                 follow(follower, pickUpFlowerPollenAgain()),
@@ -179,14 +171,6 @@ public class Auto1 extends LinearOpMode {
     public void runOpMode() {
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
-
-        auto = new AutonomousController(follower);
-        intakeTransferController =
-                new IntakeTransferController(hardwareMap);
-
-        outtakeController =
-                new OuttakeController(hardwareMap);
-
         intakeTransferController = new IntakeTransferController(hardwareMap);
         outtakeController = new OuttakeController(hardwareMap);
         shooter = new AutoShooter(outtakeController);
