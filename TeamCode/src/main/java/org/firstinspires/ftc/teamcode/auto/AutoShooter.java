@@ -6,9 +6,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.controllers.OuttakeController;
 
 @Configurable
-public class
-
-AutoShooter {
+public class AutoShooter {
 
     public static long SHOT_OPEN_MS = 1600;
     public static long SHOT_GAP_MS = 400;

@@ -45,7 +45,6 @@ import org.firstinspires.ftc.teamcode.util.RumbleGamepad;
 @TeleOp(name = "Competition Drive Code", group = "A - Competition")
 public class CompetitionDriveCode extends OpMode {
 
-
     RumbleController rumble;
     Chassis chassis;
     IntakeTransferController intakeTransfer;
@@ -74,12 +73,11 @@ public class CompetitionDriveCode extends OpMode {
     public void init() {
         follower = Constants.create(hardwareMap);
         driver = new RumbleGamepad(gamepad1);
-        ballCounter = new  BallCounter(hardwareMap);
         autoAim = new AutoAimController(hardwareMap);
-        outtake = new OuttakeController(hardwareMap, ballCounter);
+        outtake = new OuttakeController(hardwareMap);
         rumble = new RumbleController(driver);
         chassis = new Chassis(hardwareMap);
-        intakeTransfer = new IntakeTransferController(hardwareMap, ballCounter);
+        intakeTransfer = new IntakeTransferController(hardwareMap);
         user = Drivers.activeDriver;
         prism = new LED(hardwareMap);
     }
@@ -154,8 +152,6 @@ public class CompetitionDriveCode extends OpMode {
         }
         outtake.update(activeHive, robot);
 
-
-
         //INTAKE & TRANSFER
         if (driver.wasJustPressed(user.INTAKE_FORWARD)){
             intakeTransfer.toggleForward();
@@ -218,9 +214,7 @@ public class CompetitionDriveCode extends OpMode {
             ManualDrive.driveOrHold(follower, powers);
         }
 
-        //DRIVER ESSENTIAL TELEMETRY//
-        telemetry.addData("Flywheel Velocity", outtake.flywheel.getVelocity());
-        telemetry.addData("Flywheel Target", outtake.flywheel.getTargetVelocity());
+        //DRIVER ESSENTIAL TELEMETRY
         telemetry.addData("Auto Aim", shouldAutoAim);
         telemetry.addData("Field Centric", fieldCentric);
         String allianceName = alliance == Alliance.BLUE ? "Blue" : "Red";
@@ -267,7 +261,7 @@ public class CompetitionDriveCode extends OpMode {
 
         //DRIVER FEEDBACK
         rumble.update(intakeTransfer.isOn());
-        prism.update(false,allianceName);
+        prism.update(autoAim.isAprilTag(),allianceName);
     }
 
     @Override

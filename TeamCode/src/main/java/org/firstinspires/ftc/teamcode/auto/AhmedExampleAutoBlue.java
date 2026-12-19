@@ -1,5 +1,5 @@
 package org.firstinspires.ftc.teamcode.auto;
-import org.firstinspires.ftc.teamcode.teleop.BallCounter;
+
 import static com.pedropathing.api.Paths.*;
 
 import com.pedropathing.api.PoseFactory;
@@ -110,10 +110,8 @@ public class AhmedExampleAutoBlue extends LinearOpMode {
     public void runOpMode() {
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
-
-        BallCounter ballCounter = new BallCounter(hardwareMap);
-        intakeTransferController = new IntakeTransferController(hardwareMap, ballCounter);
-        outtakeController = new OuttakeController(hardwareMap, ballCounter);
+        intakeTransferController = new IntakeTransferController(hardwareMap);
+        outtakeController = new OuttakeController(hardwareMap);
         autoAimController = new AutoAimController(hardwareMap);
         follower.setPose(start);
         follower.update();
@@ -133,7 +131,6 @@ public class AhmedExampleAutoBlue extends LinearOpMode {
                 if (currentTargetHive != null) {
                     autoAimController.update(currentTargetHive, robot);
                 }
-                intakeTransferController.update();
                 outtakeController.update(currentTargetHive, robot);
 
                 if (shouldAutoAim) {
@@ -154,9 +151,8 @@ public class AhmedExampleAutoBlue extends LinearOpMode {
                 telemetry.update();
             }
 
-        }
-        finally {
-            intakeTransferController.stop();
+        } finally {
+            //robots stopping position carries over to teleop!
             OpModeStorage.autonomousEndPose = follower.pose();
         }
     }

@@ -1,6 +1,4 @@
 package org.firstinspires.ftc.teamcode.auto.updated;
-import org.firstinspires.ftc.teamcode.teleop.BallCounter;
-
 
 import static com.pedropathing.api.Paths.*;
 
@@ -24,7 +22,6 @@ import com.pedropathing.paths.interpolator.Interpolator;
 
 import org.firstinspires.ftc.teamcode.auto.AutoShooter;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.teleop.BallCounter;
 import org.firstinspires.ftc.teamcode.util.OpModeStorage;
 
 import org.firstinspires.ftc.teamcode.controllers.IntakeTransferController;
@@ -50,7 +47,6 @@ public class EverythingNoGarden extends LinearOpMode {
 
 
     private Follower follower;
-    private BallCounter ballCounter;
 
     private IntakeTransferController intakeTransfer;
     private OuttakeController outtake;
@@ -172,11 +168,10 @@ public class EverythingNoGarden extends LinearOpMode {
 
     @Override
     public void runOpMode() {
-        ballCounter = new BallCounter(hardwareMap);
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
-        intakeTransfer = new IntakeTransferController(hardwareMap,ballCounter);
-        outtake = new OuttakeController(hardwareMap, ballCounter);
+        intakeTransfer = new IntakeTransferController(hardwareMap);
+        outtake = new OuttakeController(hardwareMap);
         autoAim = new AutoAimController(hardwareMap);
         follower.setPose(start);
         follower.update();

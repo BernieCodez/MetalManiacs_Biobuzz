@@ -1,5 +1,5 @@
 package org.firstinspires.ftc.teamcode.controllers;
-import org.firstinspires.ftc.teamcode.teleop.BallCounter;
+
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -17,7 +17,7 @@ import java.util.ArrayList;
 public class OuttakeController {
 //    public static double TELEOP_FLYWHEEL_VELOCITY = 1150;
     public double targetVelocity = 1100;
-    public BallCounter ballCounter;
+
     public static double TELEOP_SHOT_OPEN_MS = 1500;
     public static double TELEOP_SHOT_GAP_MS = 400;
     public static int TELEOP_SHOTS_PER_PRESS = 1;
@@ -46,10 +46,9 @@ public class OuttakeController {
     public boolean useFlywheel = false;
     public double distance = 0;
 
-    public OuttakeController(HardwareMap hardwareMap, BallCounter ballCounter) {
+    public OuttakeController(HardwareMap hardwareMap){
         flywheel = new Flywheel(hardwareMap);
         gate = new Gate(hardwareMap);
-        this.ballCounter = ballCounter;
 //        colorSensor = new ColorSensor(hardwareMap);
     }
 
@@ -132,16 +131,11 @@ public class OuttakeController {
             shotTimer.reset();
         } else if (shotPhase == ShotPhase.GAP && shotTimer.milliseconds() >= TELEOP_SHOT_GAP_MS) {
             shotsLeft--;
-            if (ballCounter != null) {
-                ballCounter.recordShot();
-            }
             if (shotsLeft > 0) openBurstGate();
             else shotPhase = ShotPhase.IDLE;
         }
     }
-    public int getBallCount() {
-        return ballCounter == null ? 0 : ballCounter.ballCount;
-    }
+
     public double getTargetVelocity(){
         //ramp if ramp is enabled AND gate is open, otherwise use default velo
         if (!TELEOP_RAMP_ENABLED || shotPhase != ShotPhase.OPEN) return targetVelocity;

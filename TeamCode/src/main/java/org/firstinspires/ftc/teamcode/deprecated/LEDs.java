@@ -6,17 +6,15 @@ import org.firstinspires.ftc.teamcode.prism.Color;
 import org.firstinspires.ftc.teamcode.prism.GoBildaPrismDriver;
 import org.firstinspires.ftc.teamcode.prism.PrismAnimations;
 import org.firstinspires.ftc.teamcode.controllers.OuttakeController;
-import org.firstinspires.ftc.teamcode.teleop.BallCounter;
 
 import static org.firstinspires.ftc.teamcode.Config.*;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import java.util.ArrayList;
-import org.firstinspires.ftc.teamcode.teleop.BallCounter;
 @Deprecated
 public class LEDs {
-    private BallCounter ballCounter;
+
     private GoBildaPrismDriver prism;
     private OuttakeController outtake;
 
@@ -31,9 +29,8 @@ public class LEDs {
                 GoBildaPrismDriver.class,
                 "prism"
         );
-        ballCounter = new BallCounter(hardwareMap);
 
-        outtake = new OuttakeController(hardwareMap,ballCounter);
+        outtake = new OuttakeController(hardwareMap);
 
         prism.clearAllAnimations();
 

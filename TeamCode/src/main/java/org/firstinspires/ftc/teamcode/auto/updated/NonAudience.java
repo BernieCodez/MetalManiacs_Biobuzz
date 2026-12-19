@@ -1,5 +1,4 @@
 package org.firstinspires.ftc.teamcode.auto.updated;
-import org.firstinspires.ftc.teamcode.teleop.BallCounter;
 
 import static com.pedropathing.api.Paths.*;
 
@@ -22,7 +21,6 @@ import com.pedropathing.paths.interpolator.Interpolator;
 
 import org.firstinspires.ftc.teamcode.auto.AutoShooter;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.teleop.BallCounter;
 import org.firstinspires.ftc.teamcode.util.OpModeStorage;
 
 import org.firstinspires.ftc.teamcode.controllers.IntakeTransferController;
@@ -32,7 +30,7 @@ import org.firstinspires.ftc.teamcode.controllers.AutoAimController;
 
 @Autonomous(name = "Minority (Path 4)", group = "Autonomous")
 public class NonAudience extends LinearOpMode {
-    private BallCounter ballCounter;
+
     private static final long AIM_MS = 700;
     private static final long SHOT_FINISH_MS = 750;
     private static final double SETTLE_DISTANCE_IN = 1.5;
@@ -133,11 +131,10 @@ public class NonAudience extends LinearOpMode {
 
     @Override
     public void runOpMode() {
-        ballCounter = new BallCounter(hardwareMap);
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
-        intakeTransferController = new IntakeTransferController(hardwareMap,ballCounter);
-        outtakeController = new OuttakeController(hardwareMap,ballCounter);
+        intakeTransferController = new IntakeTransferController(hardwareMap);
+        outtakeController = new OuttakeController(hardwareMap);
         shooter = new AutoShooter(outtakeController);
         autoAimController = new AutoAimController(hardwareMap);
         follower.setPose(start);
