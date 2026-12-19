@@ -132,15 +132,16 @@ public class OuttakeController {
             shotTimer.reset();
         } else if (shotPhase == ShotPhase.GAP && shotTimer.milliseconds() >= TELEOP_SHOT_GAP_MS) {
             shotsLeft--;
-            ballCounter.recordShot();
+            if (ballCounter != null) {
+                ballCounter.recordShot();
+            }
             if (shotsLeft > 0) openBurstGate();
             else shotPhase = ShotPhase.IDLE;
         }
     }
     public int getBallCount() {
-        return ballCounter.ballCount;
+        return ballCounter == null ? 0 : ballCounter.ballCount;
     }
-
     public double getTargetVelocity(){
         //ramp if ramp is enabled AND gate is open, otherwise use default velo
         if (!TELEOP_RAMP_ENABLED || shotPhase != ShotPhase.OPEN) return targetVelocity;

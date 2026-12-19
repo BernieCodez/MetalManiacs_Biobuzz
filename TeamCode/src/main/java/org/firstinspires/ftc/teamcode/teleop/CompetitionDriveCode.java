@@ -74,11 +74,13 @@ public class CompetitionDriveCode extends OpMode {
     public void init() {
         follower = Constants.create(hardwareMap);
         driver = new RumbleGamepad(gamepad1);
-        ballCounter = new BallCounter(hardwareMap);
-       //autoAim = new AutoAimController(hardwareMap);
-        outtake = new OuttakeController(hardwareMap, ballCounter);        rumble = new RumbleController(driver);
+        ballCounter = null;
+        autoAim = new AutoAimController(hardwareMap);
+        outtake = new OuttakeController(hardwareMap, ballCounter);
+        rumble = new RumbleController(driver);
         chassis = new Chassis(hardwareMap);
-        intakeTransfer = new IntakeTransferController(hardwareMap, ballCounter);        user = Drivers.activeDriver;
+        intakeTransfer = new IntakeTransferController(hardwareMap, ballCounter);
+        user = Drivers.activeDriver;
         prism = new LED(hardwareMap);
     }
 
@@ -124,12 +126,12 @@ public class CompetitionDriveCode extends OpMode {
         }
 
         //AUTO AIM
-//        if (driver.wasJustPressed(user.TOGGLE_AUTOAIM)){
-//            shouldAutoAim = !shouldAutoAim;
-//        }
+        if (driver.wasJustPressed(user.TOGGLE_AUTOAIM)){
+            shouldAutoAim = !shouldAutoAim;
+        }
 
         activeHive = getTargetHive(alliance, robot);
-        //autoAim.update(activeHive, robot);//autoaim must update before outtake because it fetches limelight info!
+        autoAim.update(activeHive, robot);//autoaim must update before outtake because it fetches limelight info!
 
         //TURN 180
         if (driver.wasJustPressed(user.TURN_180)) {
@@ -217,29 +219,6 @@ public class CompetitionDriveCode extends OpMode {
         }
 
         //DRIVER ESSENTIAL TELEMETRY//
-        telemetry.addData("Detection Data", ballCounter.getPythonOutputDebug());
-        telemetry.addData("Python Data",
-                ballCounter.getPythonOutputDebug());
-        telemetry.addData("Python Output Length",
-                ballCounter.getPythonOutputLength());
-        telemetry.addData("Pipeline Index",
-                ballCounter.getPipelineIndex());
-        telemetry.addData("Limelight Result Null",
-                ballCounter.isResultNull());
-        telemetry.addData("Valid Limelight Result",
-                ballCounter.hasValidResult());
-
-        telemetry.addData("Detection Count",
-                ballCounter.getDetectionCount());
-        telemetry.addData("Balls Stored", outtake.getBallCount());
-        telemetry.addData("Intake Full", ballCounter.isFull());
-        String[] detectedColors = ballCounter.getDetectedBallColors();
-
-        telemetry.addData("Visible Balls", detectedColors.length);
-
-        for (int i = 0; i < detectedColors.length; i++) {
-            telemetry.addData("Ball " + (i + 1), detectedColors[i]);
-        }
         telemetry.addData("Flywheel Velocity", outtake.flywheel.getVelocity());
         telemetry.addData("Flywheel Target", outtake.flywheel.getTargetVelocity());
         telemetry.addData("Auto Aim", shouldAutoAim);
