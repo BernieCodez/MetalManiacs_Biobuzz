@@ -28,8 +28,8 @@ public class Config {
     public static final double MAX_INTAKE_TRANSFER_POWER = 1;
     public static final double RAMP_RATE = 3; //how agressive intake should ramp: higher val = more agro | lower val = less agro
     public static final String POLLEN_GATE = "pollenGate";
-    public static final double POLLEN_GATE_OPEN = 0.65;
-    public static final double POLLEN_GATE_CLOSE = 1;
+    public static final double POLLEN_GATE_OPEN = 0.50;
+    public static final double POLLEN_GATE_CLOSE = 0.85;
     public static final String NECTAR_GATE = "nectarGate";
     public static final double NECTAR_GATE_OPEN = 0.25;
     public static final double NECTAR_GATE_CLOSE = 0.55;
@@ -44,7 +44,7 @@ public class Config {
     public static final String RIGHT_FLYWHEEL = "rightFlywheel";
 
     //PIDF for flywheels
-    public static final double FLYWHEEL_SHOOTING_KP = 85;
+    public static final double FLYWHEEL_SHOOTING_KP = 50; // OG = 85
     public static final double FLYWHEEL_STARTUP_KP = 10; //was 1
 
     public static final double FLYWHEEL_KI = 0.0;

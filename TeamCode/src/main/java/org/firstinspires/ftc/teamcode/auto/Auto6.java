@@ -32,7 +32,7 @@ public class Auto6 extends LinearOpMode {
     private static final long SHOT_FINISH_MS = 250;
     private static final double SETTLE_DISTANCE_IN = 1.5;
     private static final long SETTLE_TIMEOUT_MS = 1500;
-    private static final double REAR_SHOT_FLYWHEEL_VELOCITY = 1081;
+    private static final double REAR_SHOT_FLYWHEEL_VELOCITY = 1225;
     private final ElapsedTime settleTimer = new ElapsedTime();
 
     private Follower follower;
@@ -56,7 +56,9 @@ public class Auto6 extends LinearOpMode {
     private final Pose start = poseFactory.of(87.289, 3.6556, -89.69);
     private final Pose shootOne = poseFactory.of(80, 9.9471, -94.8591);
     private final Pose shootOneSegment1Target = poseFactory.of(84, 57, 0);
-    private final Pose point2 = poseFactory.of(79.9511, 55.7061, 90.0612);
+//    private final Pose point2 = poseFactory.of(79.9511, 55.7061, 90.0612);
+
+    private final Pose point2 = poseFactory.of(83, 62, 90);
 
     public Command autoRoutine() {
         return sequential(
@@ -71,7 +73,7 @@ public class Auto6 extends LinearOpMode {
                 }),
                 waitMs(500),
                 follow(follower, shootOne()),
-                waitMs(1000),
+                waitMs(5000),
                 aimAndShoot(),
                 follow(follower, path2())
         );
@@ -148,3 +150,4 @@ public class Auto6 extends LinearOpMode {
         return line(shootOne, point2).tangent();
     }
 }
+

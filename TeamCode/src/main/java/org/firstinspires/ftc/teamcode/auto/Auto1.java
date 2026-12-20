@@ -80,7 +80,7 @@ public class Auto1 extends LinearOpMode {
     private final Pose shootThreeSegment1Target = poseFactory.of(78, 57, 0);
     private final Pose parkAtEnd = poseFactory.of(133.2291, 45.8434, 180);
     private final Pose parkAtEndSegment1Start = poseFactory.of(133.2291, 45.8434, 180);
-    private final Pose parkAtEndSegment1End = poseFactory.of(133.2291, 45.8434, 180);
+    private final Pose parkAtEndSegment1End = poseFactory.of(129.4, 48.2, 180);
 
     public Command autoRoutine() {
         return sequential(
