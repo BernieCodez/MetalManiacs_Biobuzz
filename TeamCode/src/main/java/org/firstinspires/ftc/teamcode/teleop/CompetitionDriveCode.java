@@ -188,7 +188,6 @@ public class CompetitionDriveCode extends OpMode {
         double exponent = 3;
         // Reduce driving speed while flower intake is down
         double flowerSpeedMultiplier = driver.isDown(user.INTAKE_FLOWER_TOGGLE) ? 0.5 : 1;
-
         double rotation = shouldAutoAim ? autoAim.rotation : RumbleGamepad.exponentialInput(-driver.rightX(), exponent) * turnSpeedMultiplier;
         double strafe = RumbleGamepad.exponentialInput(-driver.leftX(), exponent) * driveSpeedMultiplier * flowerSpeedMultiplier;
         double throttle = RumbleGamepad.exponentialInput(driver.leftY(), exponent) * driveSpeedMultiplier * flowerSpeedMultiplier;
