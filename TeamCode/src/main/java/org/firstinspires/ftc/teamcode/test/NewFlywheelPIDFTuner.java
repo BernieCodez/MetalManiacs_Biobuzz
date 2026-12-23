@@ -53,7 +53,7 @@ public class NewFlywheelPIDFTuner extends LinearOpMode {
 
         while (opModeIsActive()) {
             driver.update();
-
+            flywheel.applyShootingPIDF();
             flywheel.setVelocity(TARGET_VELOCITY);
             flywheel.update();
 
