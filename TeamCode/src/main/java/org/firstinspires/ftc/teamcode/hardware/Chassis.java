@@ -27,6 +27,20 @@ public class Chassis {
         frontRight.setCurrentAlert(10, CurrentUnit.AMPS);
         backRight.setCurrentAlert(10, CurrentUnit.AMPS);
         backLeft.setCurrentAlert(10, CurrentUnit.AMPS);
+
+    }
+
+    public double frontLeftCurrent(){
+        return frontLeft.getCurrent(CurrentUnit.AMPS);
+    }
+    public double frontRightCurrent(){
+        return frontRight.getCurrent(CurrentUnit.AMPS);
+    }
+    public double backLeftCurrent(){
+        return backLeft.getCurrent(CurrentUnit.AMPS);
+    }
+    public double backRightCurrent(){
+        return backRight.getCurrent(CurrentUnit.AMPS);
     }
 
     public boolean isJamming(){

@@ -40,6 +40,12 @@ public class Flywheel {
         leftFlywheel.setPower(0);
     }
 
+    public double leftFlywheelCurrent(){
+        return leftFlywheel.getCurrent(CurrentUnit.AMPS);
+    }
+    public double rightFlywheelCurrent(){
+        return rightFlywheel.getCurrent(CurrentUnit.AMPS);
+    }
     private void applyStartupPIDF() {
         CURRENT_FLYWHEEL_KP = FLYWHEEL_STARTUP_KP;
         rightFlywheel.setVelocityPIDFCoefficients(

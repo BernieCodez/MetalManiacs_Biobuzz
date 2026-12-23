@@ -215,15 +215,21 @@ public class CompetitionDriveCode extends OpMode {
         }
 
         //DRIVER ESSENTIAL TELEMETRY
+        telemetry.addData("Front Left Wheel Current", chassis.frontLeftCurrent());
+        telemetry.addData("Front Right Wheel Current", chassis.frontRightCurrent());
+        telemetry.addData("Back Left Wheel Current", chassis.backLeftCurrent());
+        telemetry.addData("Back Right Wheel Current", chassis.backRightCurrent());
+
+
         telemetry.addData("Auto Aim", shouldAutoAim);
         telemetry.addData("Field Centric", fieldCentric);
         String allianceName = alliance == Alliance.BLUE ? "Blue" : "Red";
         telemetry.addData("Alliance", allianceName);
         String speedMode = driveSpeedMultiplier == 1 ? "Fast" : "Slow";
         telemetry.addData("Speed",speedMode);
-//        telemetry.addData("Left Flywheel", outtake.flywheel.getLeftVelocity());
-//        telemetry.addData("Right Flywheel", outtake.flywheel.getRightVelocity());
-//        telemetry.addData("Intake Transfer Current", intakeTransfer.getCurrent());
+        telemetry.addData("Left Flywheel", outtake.flywheel.leftFlywheelCurrent());
+        telemetry.addData("Right Flywheel", outtake.flywheel.rightFlywheelCurrent());
+        telemetry.addData("Intake Transfer Current", intakeTransfer.getCurrent());
 //        telemetry.addData("Flywheel Current", outtake.getCurrent());
 
         //DEBUG TELEMETRY
@@ -243,6 +249,7 @@ public class CompetitionDriveCode extends OpMode {
 
         //TELEMETRY
         if (DEBUG){
+
             telemetry.addData("Robot X", robot.x());
             telemetry.addData("Robot Y", robot.y());
             telemetry.addData("Target Heading", autoAim.calculateLocalizedHeading(activeHive, robot));
