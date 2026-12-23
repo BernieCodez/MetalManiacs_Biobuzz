@@ -57,7 +57,7 @@ public class Flywheel {
         );
     }
 
-    private void applyShootingPIDF() {
+    public void applyShootingPIDF() {
         CURRENT_FLYWHEEL_KP = FLYWHEEL_SHOOTING_KP;
         rightFlywheel.setVelocityPIDFCoefficients(
                 FLYWHEEL_SHOOTING_KP,
