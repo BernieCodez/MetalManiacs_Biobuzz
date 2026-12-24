@@ -1,23 +1,17 @@
 package org.firstinspires.ftc.teamcode.test;
 
 import com.bylazar.configurables.annotations.Configurable;
-import com.bylazar.panels.Panels;
 import com.bylazar.telemetry.Plugin;
 import com.bylazar.telemetry.TelemetryManager;
 
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 import static org.firstinspires.ftc.teamcode.Config.*;
 import static org.firstinspires.ftc.teamcode.Config.FLYWHEEL_KD;
 import static org.firstinspires.ftc.teamcode.Config.FLYWHEEL_KF;
 
 import org.firstinspires.ftc.teamcode.controllers.OuttakeController;
-import org.firstinspires.ftc.teamcode.hardware.Flywheel;
-import org.firstinspires.ftc.teamcode.hardware.Gate;
 import org.firstinspires.ftc.teamcode.hardware.IntakeTransfer;
 import org.firstinspires.ftc.teamcode.util.RumbleGamepad;
 
@@ -51,7 +45,7 @@ public class OuttakeGraphTest extends LinearOpMode {
                 outtake.startBurst();
             }
             outtake.update();
-            double currentVelocity = outtake.flywheel.getVelocity();
+            double currentVelocity = outtake.flywheel.getAverageVelocity();
 
             double error = TARGET_VELOCITY - currentVelocity;
 

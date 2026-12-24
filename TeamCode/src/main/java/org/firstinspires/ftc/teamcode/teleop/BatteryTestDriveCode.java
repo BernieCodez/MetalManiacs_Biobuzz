@@ -21,16 +21,10 @@ import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.ManualDrive;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
-import static org.firstinspires.ftc.robotcore.external.navigation.AngleUnit.RADIANS;
-import static org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit.INCH;
-
 import static org.firstinspires.ftc.teamcode.Config.*;
 
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.hardware.LED;
-import org.firstinspires.ftc.teamcode.prism.Color;
 import org.firstinspires.ftc.teamcode.util.Drivers;
 import org.firstinspires.ftc.teamcode.Profile;
 import org.firstinspires.ftc.teamcode.controllers.AutoAimController;
@@ -204,7 +198,7 @@ public class BatteryTestDriveCode extends OpMode {
         telemetry.addLine();
         telemetry.addLine("MISC");
         telemetry.addData("Intake Transfer Motor", intakeTransfer.getCurrent());
-        telemetry.addData("Flywheels", outtake.getCurrent());
+        telemetry.addData("Flywheels", outtake.getCurrentAmps());
 
 
 
@@ -225,7 +219,7 @@ public class BatteryTestDriveCode extends OpMode {
             telemetry.addData("Target Heading", autoAim.calculateLocalizedHeading(activeHive, robot));
             telemetry.addData("Robot Heading", Math.toDegrees(robot.heading()));
             telemetry.addData("Intake Transfer Current", intakeTransfer.getCurrent());
-            telemetry.addData("Flywheel Velocity", outtake.flywheel.getVelocity());
+            telemetry.addData("Flywheel Velocity", outtake.flywheel.getAverageVelocity());
             telemetry.addData("Flywheels On", outtake.useFlywheel);
             telemetry.addData("Distance", outtake.distance);
             telemetry.addData("Intake Speed", intakeTransfer.getPower());

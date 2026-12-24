@@ -121,9 +121,9 @@ public class Everything extends LinearOpMode {
                 }),
 
                 instant(timer::reset),
-                waitUntil(() -> outtake.flywheel.getVelocity() > outtake.getTargetVelocity()-RPM_THRESHOLD || timer.milliseconds() > 3000), //wait till flywheel done starting up or it takes more than 3 seconds
+                waitUntil(() -> outtake.flywheel.getAverageVelocity() > outtake.getTargetVelocity()-RPM_THRESHOLD || timer.milliseconds() > 3000), //wait till flywheel done starting up or it takes more than 3 seconds
                 instant(() ->{
-                    telemetry.addData("Flywheel Velocity", outtake.flywheel.getVelocity());
+                    telemetry.addData("Flywheel Velocity", outtake.flywheel.getAverageVelocity());
                     telemetry.addData("Timer",timer);
                     telemetry.update();
                 }),

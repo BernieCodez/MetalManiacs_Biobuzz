@@ -57,7 +57,7 @@ public class RunFlywheelsPID extends LinearOpMode {
             telemetry.addData("Target velocity", tps);
             telemetry.addData("Left velocity", flywheel.getLeftVelocity());
             telemetry.addData("Right velocity", flywheel.getRightVelocity());
-            telemetry.addData("Average velocity", flywheel.getVelocity());
+            telemetry.addData("Average velocity", flywheel.getAverageVelocity());
             telemetry.addData("Target velocity", flywheel.getTargetVelocity());
             telemetry.update();
         }

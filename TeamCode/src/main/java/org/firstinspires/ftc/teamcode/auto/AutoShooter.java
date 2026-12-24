@@ -70,7 +70,7 @@ public class AutoShooter {
         outtake.flywheel.update();
     }
 
-    public double currentVelocity(){return outtake.flywheel.getVelocity();}
+    public double currentVelocity(){return outtake.flywheel.getAverageVelocity();}
     public double getRightVelocity(){return outtake.flywheel.getRightVelocity();}
     public double getLeftVelocity(){return outtake.flywheel.getLeftVelocity();}
 }

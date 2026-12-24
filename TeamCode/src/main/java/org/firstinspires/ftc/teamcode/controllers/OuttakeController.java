@@ -7,7 +7,6 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import static org.firstinspires.ftc.teamcode.Config.*;
 
-import org.firstinspires.ftc.teamcode.deprecated.ColorSensor;
 import org.firstinspires.ftc.teamcode.hardware.Flywheel;
 import org.firstinspires.ftc.teamcode.hardware.Gate;
 
@@ -176,5 +175,7 @@ public class OuttakeController {
         gate.open();
     }
 
-    public double getCurrent(){return flywheel.getCurrent();}
+    public double getCurrentAmps(){return flywheel.getCurrentAmps();}
+
+    public double getCurrentVelocity(){return flywheel.getAverageVelocity();}
 }

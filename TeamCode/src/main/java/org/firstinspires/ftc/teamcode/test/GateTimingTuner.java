@@ -172,7 +172,7 @@ public class GateTimingTuner extends LinearOpMode {
             flywheel.setVelocity(target);
             intake.setPower(INTAKE_POWER);
 
-            double velocity = flywheel.getVelocity();
+            double velocity = flywheel.getAverageVelocity();
             step(velocity);
 
             panels.addData("flywheel velocity", velocity);

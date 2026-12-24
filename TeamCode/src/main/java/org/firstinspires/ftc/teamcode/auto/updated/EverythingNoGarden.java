@@ -20,7 +20,6 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.pedropathing.paths.interpolator.Interpolator;
 
-import org.firstinspires.ftc.teamcode.auto.AutoShooter;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.util.OpModeStorage;
 
@@ -102,9 +101,9 @@ public class EverythingNoGarden extends LinearOpMode {
                 }),
 
                 instant(timer::reset),
-                waitUntil(() -> outtake.flywheel.getVelocity() > outtake.getTargetVelocity()-RPM_THRESHOLD || timer.milliseconds() > 3000), //wait till flywheel done starting up or it takes more than 3 seconds
+                waitUntil(() -> outtake.flywheel.getAverageVelocity() > outtake.getTargetVelocity()-RPM_THRESHOLD || timer.milliseconds() > 3000), //wait till flywheel done starting up or it takes more than 3 seconds
                 instant(() ->{
-                    telemetry.addData("Flywheel Velocity", outtake.flywheel.getVelocity());
+                    telemetry.addData("Flywheel Velocity", outtake.flywheel.getAverageVelocity());
                     telemetry.addData("Timer",timer);
                     telemetry.update();
                 }),

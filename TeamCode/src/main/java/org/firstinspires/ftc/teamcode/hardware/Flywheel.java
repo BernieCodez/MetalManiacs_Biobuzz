@@ -121,7 +121,7 @@ public class Flywheel {
         leftFlywheel.setVelocity(commandedVelocity);
 
         //switch to aggressive pidf once within a good tolerance of the target velo
-        if (!shootingPIDF && commandedVelocity >= optimalSpeed && getVelocity() >= optimalSpeed * 0.97) {
+        if (!shootingPIDF && commandedVelocity >= optimalSpeed && getAverageVelocity() >= optimalSpeed * 0.97) {
             applyShootingPIDF();
             shootingPIDF = true;
         }
@@ -140,15 +140,15 @@ public class Flywheel {
         applyStartupPIDF();
     }
 
-    public double getVelocity() {return (rightFlywheel.getVelocity() + leftFlywheel.getVelocity()) / 2;}
+    public double getAverageVelocity() {return (Math.abs(leftFlywheel.getVelocity()) + Math.abs(rightFlywheel.getVelocity())) / 2;}
 
     public void setPower(double power){
         rightFlywheel.setPower(power);
         leftFlywheel.setPower(power);
     }
 
-    public double getPower() {return (rightFlywheel.getPower() + leftFlywheel.getPower()) / 2;}
-    public boolean atTargetVelocity() {return Math.abs(getVelocity() - optimalSpeed) < FLYWHEEL_VELOCITY_TOLERANCE;}
+    public double getPower() {return (Math.abs(leftFlywheel.getPower()) + Math.abs(rightFlywheel.getPower())) / 2;}
+    public boolean atTargetVelocity() {return Math.abs(getAverageVelocity() - optimalSpeed) < FLYWHEEL_VELOCITY_TOLERANCE;}
     public double getLeftVelocity() {
         return leftFlywheel.getVelocity();
     }
@@ -160,5 +160,5 @@ public class Flywheel {
     public double getTargetVelocity() {
         return optimalSpeed;
     }
-    public double getCurrent(){return (rightFlywheel.getCurrent(CurrentUnit.AMPS) + leftFlywheel.getCurrent(CurrentUnit.AMPS))/2;}
+    public double getCurrentAmps(){return (rightFlywheel.getCurrent(CurrentUnit.AMPS) + leftFlywheel.getCurrent(CurrentUnit.AMPS))/2;}
 }

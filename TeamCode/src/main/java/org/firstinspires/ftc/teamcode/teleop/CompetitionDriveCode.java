@@ -21,17 +21,10 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.ManualDrive;
 
-import static org.firstinspires.ftc.robotcore.external.navigation.AngleUnit.RADIANS;
-import static org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit.INCH;
-
 import static org.firstinspires.ftc.teamcode.Config.*;
 
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.hardware.Chassis;
 import org.firstinspires.ftc.teamcode.hardware.LED;
-import org.firstinspires.ftc.teamcode.prism.Color;
 import org.firstinspires.ftc.teamcode.util.Drivers;
 import org.firstinspires.ftc.teamcode.Profile;
 import org.firstinspires.ftc.teamcode.controllers.AutoAimController;
@@ -41,6 +34,9 @@ import org.firstinspires.ftc.teamcode.controllers.RumbleController;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.util.OpModeStorage;
 import org.firstinspires.ftc.teamcode.util.RumbleGamepad;
+
+import com.bylazar.telemetry.Plugin;
+import com.bylazar.telemetry.TelemetryManager;
 
 @TeleOp(name = "Competition Drive Code", group = "A - Competition")
 public class CompetitionDriveCode extends OpMode {
@@ -67,6 +63,9 @@ public class CompetitionDriveCode extends OpMode {
     public boolean overrideDriver = false;
 
     public double odometryMultiplier = 1.152;
+
+    private final TelemetryManager panelsTelemetry =
+            Plugin.INSTANCE.getManager();
 
     BallCounter ballCounter;
     @Override
@@ -95,6 +94,19 @@ public class CompetitionDriveCode extends OpMode {
     @Override
     public void loop() {
         driver.update();
+
+        //records data on flywheel velocity
+        double currentVelocity = outtake.getCurrentVelocity();
+        double error = outtake.getTargetVelocity() - currentVelocity;
+        panelsTelemetry.debug(
+                "current: " + currentVelocity,
+                "target: " + outtake.getTargetVelocity(),
+                "error: " + error
+        );
+        telemetry.addData("Current Velocity", currentVelocity);
+        telemetry.addData("Target Velocity", outtake.getTargetVelocity());
+        telemetry.addData("Error", error);
+        panelsTelemetry.update(telemetry);
 
         //toggle team colors with start button
         if (driver.wasJustPressed(user.ALLIANCE_COLOR)) {
@@ -255,7 +267,7 @@ public class CompetitionDriveCode extends OpMode {
             telemetry.addData("Target Heading", autoAim.calculateLocalizedHeading(activeHive, robot));
             telemetry.addData("Robot Heading", Math.toDegrees(robot.heading()));
             telemetry.addData("Intake Transfer Current", intakeTransfer.getCurrent());
-            telemetry.addData("Flywheel Velocity", outtake.flywheel.getVelocity());
+            telemetry.addData("Flywheel Velocity", outtake.flywheel.getAverageVelocity());
             telemetry.addData("Flywheels On", outtake.useFlywheel);
             telemetry.addData("Distance", outtake.distance);
             telemetry.addData("Intake Speed", intakeTransfer.getPower());

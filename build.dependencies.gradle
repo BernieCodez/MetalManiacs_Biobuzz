@@ -24,9 +24,15 @@ dependencies {
     //Ivy (for Pedro Pathing)
     implementation 'com.pedropathing.ivy:pedro:1.1.1'
 
+    //Note: This is a new modification made by me, Ben, at 9:30 am on 12/19
+    // My computer was not recognizing the bylazar configurables through the fullpanels
+    // I decided to direct implement it here in the build dependency
+    implementation "com.bylazar:configurables:1.0.8"
+
     //Panels
     implementation "com.bylazar:fullpanels:1.0.20"
 
     //Sloth
 //    implementation "dev.frozenmilk.sinister:Sloth:0.3.2"
 }
+

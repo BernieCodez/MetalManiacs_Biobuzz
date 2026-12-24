@@ -1,15 +1,11 @@
 package org.firstinspires.ftc.teamcode.test;
 
 import com.bylazar.configurables.annotations.Configurable;
-import com.bylazar.panels.Panels;
 import com.bylazar.telemetry.Plugin;
 import com.bylazar.telemetry.TelemetryManager;
 
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 import static org.firstinspires.ftc.teamcode.Config.*;
 import static org.firstinspires.ftc.teamcode.Config.FLYWHEEL_KD;
@@ -63,7 +59,7 @@ public class NewFlywheelPIDFTuner extends LinearOpMode {
                 gate.close();
             }
 
-            double currentVelocity = flywheel.getVelocity();
+            double currentVelocity = flywheel.getAverageVelocity();
 
             double error = TARGET_VELOCITY - currentVelocity;
 
