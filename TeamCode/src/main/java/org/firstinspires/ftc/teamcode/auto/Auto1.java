@@ -33,7 +33,7 @@ public class Auto1 extends LinearOpMode {
     private static final long SHOT_FINISH_MS = 250;
     private static final double SETTLE_DISTANCE_IN = 1.5;
     private static final long SETTLE_TIMEOUT_MS = 1500;
-    private static final double REAR_SHOT_FLYWHEEL_VELOCITY = 1125;//1115
+    private static final double REAR_SHOT_FLYWHEEL_VELOCITY = 1175;//1115
     private final ElapsedTime settleTimer = new ElapsedTime();
 
     private Follower follower;
