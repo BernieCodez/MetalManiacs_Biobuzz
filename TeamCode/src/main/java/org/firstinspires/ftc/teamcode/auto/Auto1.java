@@ -31,6 +31,7 @@ import org.firstinspires.ftc.teamcode.controllers.AutoAimController;
 public class Auto1 extends LinearOpMode {
     private static final long AIM_MS = 400;
     private static final long SHOT_FINISH_MS = 250;
+    private static final long FIRST_FLOWER_WEDGE_DELAY_MS = 300;
     private static final double SETTLE_DISTANCE_IN = 1.5;
     private static final long SETTLE_TIMEOUT_MS = 1500;
     private static final double REAR_SHOT_FLYWHEEL_VELOCITY = 1175;//1115
@@ -93,11 +94,14 @@ public class Auto1 extends LinearOpMode {
                 }),
                 waitMs(2950),
                 aimAndShoot(),
-                sequential(
-                        waitMs(400),
-                        instant(() -> intakeTransferController.flowerIntakeDown())
+                waitMs(400),
+                parallel(
+                        follow(follower, faceFlower()),
+                        sequential(
+                                waitMs(FIRST_FLOWER_WEDGE_DELAY_MS),
+                                instant(() -> intakeTransferController.flowerIntakeDown())
+                        )
                 ),
-                follow(follower, faceFlower()),
                 follow(follower, pushFlower()),
                 follow(follower, shiftFlower()),
                 follow(follower, unshiftFlower()),
@@ -197,6 +201,9 @@ public class Auto1 extends LinearOpMode {
                 if (shouldAutoAim) {
                     ManualDrive.driveOrHold(follower, new DrivePowers(0, 0, autoAimController.rotation));
                 }
+
+                JamDetector.addTelemetry(telemetry);
+                telemetry.update();
             }
         } finally {
             OpModeStorage.autonomousEndPose = follower.pose();
