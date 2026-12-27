@@ -1,3 +1,4 @@
+
 package org.firstinspires.ftc.teamcode.hardware;
 
 import com.qualcomm.hardware.limelightvision.LLResult;
@@ -5,98 +6,194 @@ import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
-import static org.firstinspires.ftc.teamcode.Config.*;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 
+import org.firstinspires.ftc.teamcode.Config.Alliance;
+
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
+import static org.firstinspires.ftc.teamcode.Config.*;
+
 public class Limelight {
-    private Limelight3A limelight;
+
+    //class for INDIVIDUAL detected april tag
+    public static class TagObservation {
+
+        public final int id; //the id of tag
+        public final Pose3D robotPoseTargetSpace; //the robot's pose relative to the april tag
+        public final double targetArea; //the percentage of the image occupied by the tag
+
+        public TagObservation(int id, Pose3D robotPoseTargetSpace, double targetArea) {
+            this.id = id;
+            this.robotPoseTargetSpace = robotPoseTargetSpace;
+            this.targetArea = targetArea;
+        }
+
+        public boolean isValid() {return robotPoseTargetSpace != null && Double.isFinite(targetArea) && targetArea > 0;}
+    }
+
+
+    private final Limelight3A limelight;
+
     private LLResult currentResult;
-    private LLResult lastGoodResult;
     private LLResult finalResult;
 
-    private long lastGoodTime = 0;
+    private List<TagObservation> tagObservations =
+            Collections.emptyList();
+
+    //auto aim variables
 
     public boolean tagDetected = false;
     public boolean tVisible = false;
     public boolean hasCenterTarget = false;
 
-    public double tx;
-    public double ty;
+    public double tx = 0;
+    public double ty = 0;
 
     private static final double CENTERED_TX_THRESHOLD = 4.0;
+
     public String[] debugString = new String[4];
 
-    public Limelight(HardwareMap hardwareMap){
+
+    public Limelight(HardwareMap hardwareMap) {
+
         limelight = hardwareMap.get(Limelight3A.class, LIMELIGHT);
-        limelight.pipelineSwitch(0); //set pipeline index
+
+        limelight.pipelineSwitch(0);
         limelight.setPollRateHz(100);
+
         start();
     }
 
-    public void start(){limelight.start();}
+    public void start() {
+        limelight.start();
+    }
 
-
-
+    //will update info for both auto aim and localization
     public void update(Alliance.Hive activeHive) {
 
         currentResult = limelight.getLatestResult();
 
-        if (currentResult != null && currentResult.isValid()) { //if limelight gets valid tag data
-            finalResult = currentResult; //update final results
+        //only use the current valid result
+        if (currentResult != null && currentResult.isValid()) {
+            finalResult = currentResult;
         } else {
             finalResult = null;
         }
 
-        //check if hive belong to active hive
+        //refresh localization info
+        updateTagObservations();
+
+        //refresh auto aim info
         tagDetected = getBestTVisible(activeHive);
 
-        //find the center using the middle tag pair
         double centerTX = getBestTX(activeHive);
 
-        //valid center measurement exists
         hasCenterTarget = Double.isFinite(centerTX);
 
         tx = hasCenterTarget ? centerTX : 0;
 
-        //check if the target close enough to the camera center
-        tVisible = hasCenterTarget &&
-                Math.abs(centerTX) <= CENTERED_TX_THRESHOLD;
+        tVisible = hasCenterTarget && Math.abs(centerTX) <= CENTERED_TX_THRESHOLD;
 
         ty = hasCenterTarget ? finalResult.getTy() : 0;
     }
 
+    //fetches april tags info like robot pose relative to said tag
+    //gathered info should be used by LocalizationController
+    private void updateTagObservations() {
 
-    public boolean isActiveHiveTag(int id, Alliance.Hive activeHive){ return activeHive.allTagIds.contains(id);}
-
-    public boolean isMiddleTag(int id, Alliance.Hive activeHive){return activeHive.middleTagIds.contains(id);}
-
-    public boolean getBestTVisible(Alliance.Hive activeHive){
-        if (finalResult == null) { //safety checks in case finalResult is null
-            return false;
+        if (finalResult == null) {
+            tagObservations = Collections.emptyList();
+            return;
         }
+
         List<LLResultTypes.FiducialResult> fiducials = finalResult.getFiducialResults();
-        if (fiducials == null || fiducials.isEmpty()) {//return 0 if no tags
+
+        if (fiducials == null || fiducials.isEmpty()) {
+            tagObservations = Collections.emptyList();
+            return;
+        }
+
+        List<TagObservation> observations = new ArrayList<>();
+
+        for (LLResultTypes.FiducialResult fiducial : fiducials) {
+            if (fiducial == null) {
+                continue;
+            }
+
+            Pose3D robotPose = fiducial.getRobotPoseTargetSpace();
+
+            double area = fiducial.getTargetArea();
+
+            if (robotPose == null) {
+                continue;
+            }
+
+            observations.add(
+                    new TagObservation(
+                            fiducial.getFiducialId(),
+                            robotPose,
+                            area
+                    )
+            );
+        }
+
+        //makes observed tags immutable
+        tagObservations = Collections.unmodifiableList(observations);
+    }
+
+    //returns tags observation to LocalizationController.java to use
+    public List<TagObservation> getTagObservations() {
+        return tagObservations;
+    }
+
+    //whether the limelight currently has a valid result
+    public boolean hasValidResult() {
+        return finalResult != null;
+    }
+
+    //auto aim filtering
+    public boolean isActiveHiveTag(int id, Alliance.Hive activeHive) {
+        return activeHive != null && activeHive.allTagIds.contains(id);
+    }
+
+    public boolean isMiddleTag(int id, Alliance.Hive activeHive) {
+        return activeHive != null && activeHive.middleTagIds.contains(id);
+    }
+
+     //checks if any detected tags belong to the active hive
+    public boolean getBestTVisible(Alliance.Hive activeHive) {
+
+        if (finalResult == null || activeHive == null) {
             return false;
         }
+
+        List<LLResultTypes.FiducialResult> fiducials = finalResult.getFiducialResults();
+
+        if (fiducials == null || fiducials.isEmpty()) {
+            return false;
+        }
+
         for (LLResultTypes.FiducialResult fiducial : fiducials) {
 
             if (isActiveHiveTag(fiducial.getFiducialId(), activeHive)) {
                 return true;
             }
         }
+
         return false;
     }
 
-
+    //find average tx from middle tags
     public double getBestTX(Alliance.Hive activeHive) {
-        if (finalResult == null) {
+
+        if (finalResult == null || activeHive == null) { //nan if both middle tags not visible
             return Double.NaN;
         }
 
-        List<LLResultTypes.FiducialResult> fiducials =
-                finalResult.getFiducialResults();
+        List<LLResultTypes.FiducialResult> fiducials = finalResult.getFiducialResults();
 
         if (fiducials == null || fiducials.isEmpty()) {
             return Double.NaN;
@@ -114,21 +211,43 @@ public class Limelight {
             }
 
             if (isMiddleTag(id, activeHive)) {
+
                 middleAverage += fiducial.getTargetXDegrees();
                 middleCount++;
             }
         }
 
-        //only trust the center when BOTH middle tags are detected.
+        //only trust the center when both middle tags are detected
         if (middleCount >= 2) {
             return middleAverage / middleCount;
         }
 
-        //not enough information to reliably determine the center.
         return Double.NaN;
     }
 
+    //returns how the time between now and the last limelight result in milliseconds
+    public double getResultStalenessMs() {
+        if (finalResult == null) {
+            return Double.POSITIVE_INFINITY;
+        }
 
+        return finalResult.getStaleness();
+    }
 
-    public void stop(){limelight.stop();}
+    public void stop() {
+
+        limelight.stop();
+
+        currentResult = null;
+        finalResult = null;
+
+        tagObservations = Collections.emptyList();
+
+        tagDetected = false;
+        tVisible = false;
+        hasCenterTarget = false;
+
+        tx = 0;
+        ty = 0;
+    }
 }

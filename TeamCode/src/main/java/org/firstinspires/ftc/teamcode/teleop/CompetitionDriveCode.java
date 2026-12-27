@@ -23,6 +23,7 @@ import com.pedropathing.follower.ManualDrive;
 
 import static org.firstinspires.ftc.teamcode.Config.*;
 
+import org.firstinspires.ftc.teamcode.controllers.LocalizationController;
 import org.firstinspires.ftc.teamcode.hardware.Chassis;
 import org.firstinspires.ftc.teamcode.hardware.LED;
 import org.firstinspires.ftc.teamcode.util.Drivers;
@@ -44,6 +45,7 @@ public class CompetitionDriveCode extends OpMode {
     RumbleController rumble;
     Chassis chassis;
     IntakeTransferController intakeTransfer;
+    LocalizationController localization;
     private Follower follower;
     RumbleGamepad driver;
     public boolean shouldAutoAim = false;
@@ -71,6 +73,7 @@ public class CompetitionDriveCode extends OpMode {
     @Override
     public void init() {
         follower = Constants.create(hardwareMap);
+        localization = new LocalizationController(hardwareMap, follower);
         driver = new RumbleGamepad(gamepad1);
         autoAim = new AutoAimController(hardwareMap);
         outtake = new OuttakeController(hardwareMap);
@@ -142,7 +145,7 @@ public class CompetitionDriveCode extends OpMode {
 
         activeHive = getTargetHive(alliance, robot);
         autoAim.update(activeHive, robot);//autoaim must update before outtake because it fetches limelight info!
-
+        localization.update();//localization must udpdate after autoaim because autoaim updates limelight
         //TURN 180
         if (driver.wasJustPressed(user.TURN_180)) {
             follower.update();
