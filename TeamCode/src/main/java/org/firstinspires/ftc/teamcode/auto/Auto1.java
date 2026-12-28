@@ -3,9 +3,7 @@ package org.firstinspires.ftc.teamcode.auto;
 import static com.pedropathing.api.Paths.*;
 
 import com.pedropathing.api.PoseFactory;
-import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
-import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.pedropathing.ivy.Command;
@@ -26,6 +24,9 @@ import org.firstinspires.ftc.teamcode.controllers.IntakeTransferController;
 import static org.firstinspires.ftc.teamcode.Config.*;
 import org.firstinspires.ftc.teamcode.controllers.OuttakeController;
 import org.firstinspires.ftc.teamcode.controllers.AutoAimController;
+import org.firstinspires.ftc.teamcode.controllers.LocalizationController;
+
+import java.util.Locale;
 
 @Autonomous(name = "Auto1", group = "Autonomous")
 public class Auto1 extends LinearOpMode {
@@ -34,8 +35,29 @@ public class Auto1 extends LinearOpMode {
     private static final long FIRST_FLOWER_WEDGE_DELAY_MS = 300;
     private static final double SETTLE_DISTANCE_IN = 1.5;
     private static final long SETTLE_TIMEOUT_MS = 1500;
-    private static final double REAR_SHOT_FLYWHEEL_VELOCITY = 1175;//1115
+    private static final double REAR_SHOT_FLYWHEEL_VELOCITY = 1300;//1115
+    private static final double FIRST_FLOWER_CONTACT_X = 137;
+    private static final double SECOND_FLOWER_CONTACT_Y = 5.5;
+    private static final double FLOWER_PRESS_POWER = 0.25;
+    private static final long FLOWER_PRESS_MS = 450;
+    private static final double RELOCALIZE_MAX_SPEED = 2;
+    private static final double RELOCALIZE_MAX_CORRECTION_IN = 4;
+    private static final double VISION_MAX_ROTATION_POWER = 0.1;
+    private static final double AIM_STEADY_TURN_RATE = 0.15;
+    private static final long AIM_STEADY_MS = 100;
+    private static final double AIM_READJUST_DEG = 1;
+    private final ElapsedTime aimSteadyTimer = new ElapsedTime();
+    private boolean aimLocked = false;
+    private boolean aimFrozen = false;
+    private Pose aimPose = null;
+    private String aimSource = "none";
+    private static final long HIVE_DETECT_TIMEOUT_MS = 1000;
+    private final ElapsedTime hiveTimer = new ElapsedTime();
+    private boolean hiveDetected = false;
+    private String hiveStatus = "not checked";
     private final ElapsedTime settleTimer = new ElapsedTime();
+    private String firstFlowerRelocalize = "not run";
+    private String secondFlowerRelocalize = "not run";
 
     private Follower follower;
 
@@ -44,7 +66,10 @@ public class Auto1 extends LinearOpMode {
     private AutoShooter shooter;
     private AutoAimController autoAimController;
     private Alliance.Hive currentTargetHive = null;
+    private LocalizationController localizationController;
     private boolean shouldAutoAim = false;
+    private boolean shouldVisionRelocalize = false;
+    private String visionOffset = "no estimate yet";
 
     private final Alliance alliance = currentAlliance;
 
@@ -60,11 +85,11 @@ public class Auto1 extends LinearOpMode {
     private final Pose shootOneSegment1Target = poseFactory.of(87, 87, 0);
     private final Pose faceFlower = poseFactory.of(117, 95.1221, 1.9228);
     private final Pose faceFlowerSegment1Target = poseFactory.of(140.15, 96, 0);
-    private final Pose pushFlower = poseFactory.of(135, 95, 0);
+    private final Pose pushFlower = poseFactory.of(137, 95, 0);
     private final Pose pushFlowerSegment1Target = poseFactory.of(140.15, 95, 0);
-    private final Pose shiftFlower = poseFactory.of(135, 94, 0);
-    private final Pose backOffFlower = poseFactory.of(134, 95, 0);
-    private final Pose pushFlowerAgain = poseFactory.of(135, 95, 0);
+    private final Pose shiftFlower = poseFactory.of(137, 94, 0);
+    private final Pose backOffFlower = poseFactory.of(136, 95, 0);
+    private final Pose pushFlowerAgain = poseFactory.of(137, 95, 0);
     private final Pose pushFlowerAgainSegment1Target = poseFactory.of(140.15, 95, 0);
     private final Pose shootTwo = poseFactory.of(81, 8, -90);
     private final Pose shootTwoControl1 = poseFactory.of(114.9576, 28.3121, 0);
@@ -79,6 +104,8 @@ public class Auto1 extends LinearOpMode {
     private final Pose pickUpFlowerPollenAgainSegment1Target = poseFactory.of(95.37, 2, 0);
     private final Pose shootThree = poseFactory.of(81, 8, -86.4965);
     private final Pose shootThreeSegment1Target = poseFactory.of(78, 57, 0);
+    private final Pose firstFlowerContact = poseFactory.of(FIRST_FLOWER_CONTACT_X, 95, 0);
+    private final Pose secondFlowerContact = poseFactory.of(95.5, SECOND_FLOWER_CONTACT_Y, -90);
     private final Pose parkAtEnd = poseFactory.of(133.2291, 45.8434, 180);
     private final Pose parkAtEndSegment1Start = poseFactory.of(133.2291, 45.8434, 180);
     private final Pose parkAtEndSegment1End = poseFactory.of(129.4, 48.2, 180);
@@ -94,6 +121,12 @@ public class Auto1 extends LinearOpMode {
                 }),
                 waitMs(2950),
                 aimAndShoot(),
+                afterFirstShot()
+        );
+    }
+
+    private Command afterFirstShot() {
+        return sequential(
                 waitMs(400),
                 parallel(
                         follow(follower, faceFlower()),
@@ -107,7 +140,8 @@ public class Auto1 extends LinearOpMode {
                 follow(follower, unshiftFlower()),
                 follow(follower, backOffFlower()),
                 follow(follower, pushFlowerAgain()),
-                waitMs(450),
+                pressIntoFlower(),
+                instant(this::relocalizeAtFirstFlower),
                 instant(() -> {
                     currentTargetHive = REAR_CELL;
                     shooter.setBaseVelocity(REAR_SHOT_FLYWHEEL_VELOCITY);
@@ -118,7 +152,12 @@ public class Auto1 extends LinearOpMode {
                         instant(() -> intakeTransferController.flowerIntakeUp())
                 ),
                 waitMs(200),
-                aimAndShoot(),
+                shootOrPark(afterSecondShot(), parkAtEnd())
+        );
+    }
+
+    private Command afterSecondShot() {
+        return sequential(
                 sequential(
                         waitMs(300),
                         instant(() -> intakeTransferController.flowerIntakeDown())
@@ -130,7 +169,8 @@ public class Auto1 extends LinearOpMode {
                 follow(follower, unshiftFlowerPollen()),
                 follow(follower, backOffFlowerPollen()),
                 follow(follower, pickUpFlowerPollenAgain()),
-                waitMs(450),
+                pressIntoFlower(),
+                instant(this::relocalizeAtSecondFlower),
                 instant(() -> currentTargetHive = REAR_CELL),
                 follow(follower, shootThree()),
                 sequential(
@@ -138,17 +178,134 @@ public class Auto1 extends LinearOpMode {
                         instant(() -> intakeTransferController.flowerIntakeUp())
                 ),
                 waitMs(200),
-                aimAndShoot(),
-                follow(follower, parkAtEnd())
+                shootOrPark(follow(follower, parkAtEnd()), parkAtEnd())
         );
+    }
+
+    private Command shootOrPark(Command afterShot, Path parkPath) {
+        return sequential(
+                instant(() -> {
+                    hiveTimer.reset();
+                    hiveDetected = false;
+                }),
+                waitUntil(() -> {
+                    hiveDetected = isHiveVisible();
+                    return hiveDetected || hiveTimer.milliseconds() > HIVE_DETECT_TIMEOUT_MS;
+                }),
+                instant(() -> hiveStatus = hiveDetected ? "detected" : "not detected, parking"),
+                conditional(
+                        () -> hiveDetected,
+                        sequential(aimAndShoot(), afterShot),
+                        sequential(
+                                instant(() -> {
+                                    shouldAutoAim = false;
+                                    shouldVisionRelocalize = false;
+                                    currentTargetHive = null;
+                                    intakeTransferController.flowerIntakeUp();
+                                }),
+                                follow(follower, parkPath)
+                        )
+                )
+        );
+    }
+
+    private boolean isHiveVisible() {
+        return autoAimController.limelight.tagDetected
+                && autoAimController.limelight.getResultStalenessMs() < RESULT_TIMEOUT_MS;
+    }
+
+    private void updateAim(Pose robot) {
+        if (aimFrozen && aimLocked) return;
+
+        if (Math.abs(follower.velocity().omega) > AIM_STEADY_TURN_RATE) aimSteadyTimer.reset();
+        boolean steady = aimSteadyTimer.milliseconds() >= AIM_STEADY_MS;
+        if (!steady && !aimFrozen) return;
+
+        double target = robot.heading() + Math.toRadians(autoAimController.getHeadingError());
+
+        if (!aimLocked) {
+            lockAim(robot, target);
+        } else if (autoAimController.usingLimelight) {
+            double change = target - aimPose.heading();
+            double changeDeg = Math.toDegrees(Math.atan2(Math.sin(change), Math.cos(change)));
+            if (Math.abs(changeDeg) > AIM_READJUST_DEG) lockAim(aimPose, target);
+        }
+    }
+
+    private void lockAim(Pose position, double heading) {
+        aimPose = new Pose(position.x(), position.y(), Math.atan2(Math.sin(heading), Math.cos(heading)));
+        aimLocked = true;
+        aimSource = autoAimController.usingLimelight ? "limelight" : "odometry";
+        aimSteadyTimer.reset();
+        follower.hold(aimPose);
+    }
+
+    private void updateVisionRelocalize() {
+        if (follower.velocity().linSpeed() >= RELOCALIZE_MAX_SPEED
+                || Math.abs(autoAimController.rotation) > VISION_MAX_ROTATION_POWER) return;
+
+        Pose before = follower.pose();
+        localizationController.update();
+        if (!localizationController.hasValidEstimate()) return;
+
+        Pose vision = localizationController.getEstimatedPose();
+        double headingOffset = vision.heading() - before.heading();
+        visionOffset = String.format(Locale.US, "x %.2f, y %.2f, heading %.1f, tags %d",
+                vision.x() - before.x(),
+                vision.y() - before.y(),
+                Math.toDegrees(Math.atan2(Math.sin(headingOffset), Math.cos(headingOffset))),
+                localizationController.getAcceptedTags());
+    }
+
+    private Command pressIntoFlower() {
+        return sequential(
+                instant(() -> follower.manual(FLOWER_PRESS_POWER, 0, 0)),
+                waitMs(FLOWER_PRESS_MS)
+        );
+    }
+
+    private void relocalizeAtFirstFlower() {
+        double correction = firstFlowerContact.x() - follower.pose().x();
+        boolean accepted = canRelocalize(correction);
+        if (accepted) follower.setX(firstFlowerContact.x());
+        firstFlowerRelocalize = describeRelocalize(accepted, correction);
+        follower.stop();
+    }
+
+    private void relocalizeAtSecondFlower() {
+        double correction = secondFlowerContact.y() - follower.pose().y();
+        boolean accepted = canRelocalize(correction);
+        if (accepted) follower.setY(secondFlowerContact.y());
+        secondFlowerRelocalize = describeRelocalize(accepted, correction);
+        follower.stop();
+    }
+
+    private boolean canRelocalize(double correction) {
+        return follower.velocity().linSpeed() < RELOCALIZE_MAX_SPEED
+                && Math.abs(correction) <= RELOCALIZE_MAX_CORRECTION_IN;
+    }
+
+    private String describeRelocalize(boolean accepted, double correction) {
+        return String.format(Locale.US, "%s %.2f in", accepted ? "applied" : "rejected", correction);
     }
 
     private Command aimAndShoot() {
         return sequential(
                 instant(settleTimer::reset),
                 waitUntil(() -> follower.distanceToEndpoint() < SETTLE_DISTANCE_IN || settleTimer.milliseconds() > SETTLE_TIMEOUT_MS),
-                instant(() -> shouldAutoAim = true),
+                instant(() -> {
+                    aimLocked = false;
+                    aimFrozen = false;
+                    aimSource = "none";
+                    aimSteadyTimer.reset();
+                    shouldAutoAim = true;
+                    shouldVisionRelocalize = true;
+                }),
                 waitMs(AIM_MS),
+                instant(() -> {
+                    shouldVisionRelocalize = false;
+                    aimFrozen = true;
+                }),
                 gateShots(),
                 waitMs(SHOT_FINISH_MS),
                 instant(() -> {
@@ -180,6 +337,7 @@ public class Auto1 extends LinearOpMode {
         outtakeController = new OuttakeController(hardwareMap);
         shooter = new AutoShooter(outtakeController);
         autoAimController = new AutoAimController(hardwareMap);
+        localizationController = new LocalizationController(autoAimController.limelight, follower);
         follower.setPose(start);
         follower.update();
 
@@ -194,14 +352,20 @@ public class Auto1 extends LinearOpMode {
                 Pose robot = follower.pose();
                 if (currentTargetHive != null) {
                     autoAimController.update(currentTargetHive, robot);
+                    if (shouldVisionRelocalize) updateVisionRelocalize();
                 }
                 shooter.update();
                 intakeTransferController.update();
 
-                if (shouldAutoAim) {
-                    ManualDrive.driveOrHold(follower, new DrivePowers(0, 0, autoAimController.rotation));
-                }
+                if (shouldAutoAim && currentTargetHive != null) updateAim(robot);
 
+                telemetry.addData("hive", hiveStatus);
+                telemetry.addData("aim source", aimSource);
+                telemetry.addData("aim error deg", autoAimController.getHeadingError());
+                telemetry.addData("vision status", localizationController.getStatus());
+                telemetry.addData("vision minus odometry", visionOffset);
+                telemetry.addData("flower 1 relocalize X", firstFlowerRelocalize);
+                telemetry.addData("flower 2 relocalize Y", secondFlowerRelocalize);
                 JamDetector.addTelemetry(telemetry);
                 telemetry.update();
             }

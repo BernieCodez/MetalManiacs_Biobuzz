@@ -66,6 +66,8 @@ public class LocalizationTuner {
     public static double POSITION_BLEND = 0.15;
     public static double HEADING_BLEND = 0.15;
 
+    public static int MIN_TAGS_FOR_CORRECTION = 2;
+
     // Never apply a large sudden correction.
     public static double MAX_CORRECTION_DISTANCE = 6.0;
     public static double MAX_CORRECTION_HEADING = 15.0;

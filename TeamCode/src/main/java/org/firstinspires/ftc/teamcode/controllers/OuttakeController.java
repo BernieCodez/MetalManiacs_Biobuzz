@@ -15,7 +15,7 @@ import java.util.ArrayList;
 @Configurable
 public class OuttakeController {
 //    public static double TELEOP_FLYWHEEL_VELOCITY = 1150;
-    public double targetVelocity = 1100; //OG = 1210
+    public double targetVelocity = 1200; //OG = 1210
 
     public static double TELEOP_SHOT_OPEN_MS = 1500;
     public static double TELEOP_SHOT_GAP_MS = 400;

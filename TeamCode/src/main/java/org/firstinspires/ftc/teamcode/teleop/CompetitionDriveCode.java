@@ -73,9 +73,9 @@ public class CompetitionDriveCode extends OpMode {
     @Override
     public void init() {
         follower = Constants.create(hardwareMap);
-        localization = new LocalizationController(hardwareMap, follower);
         driver = new RumbleGamepad(gamepad1);
         autoAim = new AutoAimController(hardwareMap);
+        localization = new LocalizationController(autoAim.limelight, follower);
         outtake = new OuttakeController(hardwareMap);
         rumble = new RumbleController(driver);
         chassis = new Chassis(hardwareMap);

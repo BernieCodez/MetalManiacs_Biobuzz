@@ -65,6 +65,10 @@ public class AutoAimController {
         return normalizeAngle(heading);
     }
 
+    public double getHeadingError() {
+        return headingError;
+    }
+
     private double normalizeAngle(double angle) {//normalizes from -180 to 180
         return Math.toDegrees(
                 Math.atan2(

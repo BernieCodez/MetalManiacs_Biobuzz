@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.controllers;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
-import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -87,9 +86,9 @@ public class LocalizationController {
     }
 
 
-    public LocalizationController(HardwareMap hardwareMap, Follower follower) {
+    public LocalizationController(Limelight limelight, Follower follower) {
         this.follower = follower;
-        this.limelight = new Limelight(hardwareMap);
+        this.limelight = limelight;
 
         updateTimer.reset();
     }
@@ -179,7 +178,8 @@ public class LocalizationController {
 
         status = "VALID ESTIMATE";
 
-        if (LocalizationTuner.ENABLE_POSE_CORRECTION) {
+        if (LocalizationTuner.ENABLE_POSE_CORRECTION
+                && acceptedTags >= LocalizationTuner.MIN_TAGS_FOR_CORRECTION) {
             applyCorrection(best.pose);
         }
     }
@@ -735,6 +735,10 @@ public class LocalizationController {
 
     public Pose getEstimatedPose() {
         return estimatedPose;
+    }
+
+    public boolean hasValidEstimate() {
+        return estimatedPose != null && status.equals("VALID ESTIMATE");
     }
 
     public String getStatus() {

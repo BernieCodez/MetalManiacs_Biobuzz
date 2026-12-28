@@ -36,10 +36,10 @@ public class Config {
     public static final double RAMP_RATE = 3; //how agressive intake should ramp: higher val = more agro | lower val = less agro
     public static final String POLLEN_GATE = "pollenGate";
     public static final double POLLEN_GATE_OPEN = 0.55;
-    public static final double POLLEN_GATE_CLOSE = 0.85;
+    public static final double POLLEN_GATE_CLOSE = 0.87;
     public static final String NECTAR_GATE = "nectarGate";
     public static final double NECTAR_GATE_OPEN = 0.30;
-    public static final double NECTAR_GATE_CLOSE = 0.57;
+    public static final double NECTAR_GATE_CLOSE = 0.62;
     public static final String COLOR_SENSOR = "sensorColor";
     public enum Element{RED_NECTAR, BLUE_NECTAR, POLLEN, NONE};
 
@@ -55,8 +55,8 @@ public class Config {
     public static double FLYWHEEL_STARTUP_KP = 10; //was 1
 
     public static double FLYWHEEL_KI = 0.0;
-    public static double FLYWHEEL_KD = 2;
-    public static double FLYWHEEL_KF = 18;//OG is 16.5
+    public static double FLYWHEEL_KD = 10;//2
+    public static double FLYWHEEL_KF = 15;//OG is 18
 
     public static final double FLYWHEEL_VELOCITY_TOLERANCE = 20;
     //Slope calculator
