@@ -230,11 +230,25 @@ public class CompetitionDriveCode extends OpMode {
         }
 
         //DRIVER ESSENTIAL TELEMETRY
-        telemetry.addData("Front Left Wheel Current", chassis.frontLeftCurrent());
-        telemetry.addData("Front Right Wheel Current", chassis.frontRightCurrent());
-        telemetry.addData("Back Left Wheel Current", chassis.backLeftCurrent());
-        telemetry.addData("Back Right Wheel Current", chassis.backRightCurrent());
+        telemetry.addData("Front Left Wheel Current", chassis.getFrontLeftCurrent());
+        telemetry.addData("Front Right Wheel Current", chassis.getFrontRightCurrent());
+        telemetry.addData("Back Left Wheel Current", chassis.getBackLeftCurrent());
+        telemetry.addData("Back Right Wheel Current", chassis.getBackRightCurrent());
+        telemetry.addData(" ", " ");
 
+        //NOTE: Comment out for actual competition:
+        telemetry.addData("Front Left Wheel Velocity", chassis.getFrontLeftVelocity());
+        telemetry.addData("Front Right Wheel Velocity", chassis.getFrontRightVelocity());
+        telemetry.addData("Back Left Wheel Velocity", chassis.getBackLeftVelocity());
+        telemetry.addData("Back Right Wheel Velocity", chassis.getBackRightVelocity());
+        telemetry.addData(" ", " ");
+        telemetry.addData("Front Left Wheel Power", chassis.getFrontLeftPower());
+        telemetry.addData("Front Right Wheel Power", chassis.getFrontRightPower());
+        telemetry.addData("Back Left Wheel Power", chassis.getBackLeftPower());
+        telemetry.addData("Back Right Wheel Power", chassis.getBackRightPower());
+
+        //DRIVER ESSENTIAL TELEMETRY
+        telemetry.addData(" ", " ");
         telemetry.addData("Auto Aim", shouldAutoAim);
         telemetry.addData("Field Centric", fieldCentric);
         String allianceName = alliance == Alliance.BLUE ? "Blue" : "Red";

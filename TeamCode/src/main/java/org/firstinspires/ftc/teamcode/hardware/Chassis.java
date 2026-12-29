@@ -1,12 +1,9 @@
 
 package org.firstinspires.ftc.teamcode.hardware;
 
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.Servo;
+
 import static org.firstinspires.ftc.teamcode.Config.*;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
@@ -30,17 +27,31 @@ public class Chassis {
 
     }
 
-    public double frontLeftCurrent(){
+    public double getFrontLeftCurrent(){
         return frontLeft.getCurrent(CurrentUnit.AMPS);
     }
-    public double frontRightCurrent(){
+    public double getFrontRightCurrent(){
         return frontRight.getCurrent(CurrentUnit.AMPS);
     }
-    public double backLeftCurrent(){
+    public double getBackLeftCurrent(){
         return backLeft.getCurrent(CurrentUnit.AMPS);
     }
-    public double backRightCurrent(){
+    public double getBackRightCurrent(){
         return backRight.getCurrent(CurrentUnit.AMPS);
+    }
+
+    public double getFrontLeftVelocity(){return frontLeft.getVelocity();}
+    public double getFrontRightVelocity(){return frontRight.getVelocity();}
+    public double getBackLeftVelocity(){return backLeft.getVelocity();}
+    public double getBackRightVelocity(){
+        return backRight.getVelocity();
+    }
+
+    public double getFrontLeftPower(){return frontLeft.getPower();}
+    public double getFrontRightPower(){return frontRight.getPower();}
+    public double getBackLeftPower(){return backLeft.getPower();}
+    public double getBackRightPower(){
+        return backRight.getPower();
     }
 
     public boolean isJamming(){
