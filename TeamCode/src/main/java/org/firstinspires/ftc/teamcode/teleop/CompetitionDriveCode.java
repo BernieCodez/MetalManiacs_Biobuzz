@@ -99,17 +99,17 @@ public class CompetitionDriveCode extends OpMode {
         driver.update();
 
         //records data on flywheel velocity
-        double currentVelocity = outtake.getCurrentVelocity();
-        double error = outtake.getTargetVelocity() - currentVelocity;
-        panelsTelemetry.debug(
-                "current: " + currentVelocity,
-                "target: " + outtake.getTargetVelocity(),
-                "error: " + error
-        );
-        telemetry.addData("Current Velocity", currentVelocity);
-        telemetry.addData("Target Velocity", outtake.getTargetVelocity());
-        telemetry.addData("Error", error);
-        panelsTelemetry.update(telemetry);
+//        double currentVelocity = outtake.getCurrentVelocity();
+//        double error = outtake.getTargetVelocity() - currentVelocity;
+//        panelsTelemetry.debug(
+//                "current: " + currentVelocity,
+//                "target: " + outtake.getTargetVelocity(),
+//                "error: " + error
+//        );
+//        telemetry.addData("Current Velocity", currentVelocity);
+//        telemetry.addData("Target Velocity", outtake.getTargetVelocity());
+//        telemetry.addData("Error", error);
+//        panelsTelemetry.update(telemetry);
 
         //toggle team colors with start button
         if (driver.wasJustPressed(user.ALLIANCE_COLOR)) {
@@ -234,7 +234,6 @@ public class CompetitionDriveCode extends OpMode {
         telemetry.addData("Front Right Wheel Current", chassis.frontRightCurrent());
         telemetry.addData("Back Left Wheel Current", chassis.backLeftCurrent());
         telemetry.addData("Back Right Wheel Current", chassis.backRightCurrent());
-
 
         telemetry.addData("Auto Aim", shouldAutoAim);
         telemetry.addData("Field Centric", fieldCentric);
