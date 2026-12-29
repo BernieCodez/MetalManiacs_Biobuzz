@@ -47,6 +47,7 @@ public class CompetitionDriveCode extends OpMode {
     IntakeTransferController intakeTransfer;
     LocalizationController localization;
     private Follower follower;
+    Pose initialRobotPos;
     RumbleGamepad driver;
     public boolean shouldAutoAim = false;
 
@@ -88,6 +89,7 @@ public class CompetitionDriveCode extends OpMode {
     public void start(){
         follower.setPose(OpModeStorage.autonomousEndPose);
         follower.update();
+        initialRobotPos = follower.pose(); // gets robot pose
         outtake.close();
         intakeTransfer.flowerIntakeUp();
         intakeTransfer.toggleForward();
@@ -101,15 +103,15 @@ public class CompetitionDriveCode extends OpMode {
         //records data on flywheel velocity
         double currentVelocity = outtake.getCurrentVelocity();
         double error = outtake.getTargetVelocity() - currentVelocity;
-        panelsTelemetry.debug(
-                "current: " + currentVelocity,
-                "target: " + outtake.getTargetVelocity(),
-                "error: " + error
-        );
-        telemetry.addData("Current Velocity", currentVelocity);
-        telemetry.addData("Target Velocity", outtake.getTargetVelocity());
-        telemetry.addData("Error", error);
-        panelsTelemetry.update(telemetry);
+//        panelsTelemetry.debug(
+//                "current: " + currentVelocity,
+//                "target: " + outtake.getTargetVelocity(),
+//                "error: " + error
+//        );
+//        telemetry.addData("Current Velocity", currentVelocity);
+//        telemetry.addData("Target Velocity", outtake.getTargetVelocity());
+//        telemetry.addData("Error", error);
+//        panelsTelemetry.update(telemetry);
 
         //toggle team colors with start button
         if (driver.wasJustPressed(user.ALLIANCE_COLOR)) {
@@ -245,6 +247,11 @@ public class CompetitionDriveCode extends OpMode {
         telemetry.addData("Left Flywheel", outtake.flywheel.leftFlywheelCurrent());
         telemetry.addData("Right Flywheel", outtake.flywheel.rightFlywheelCurrent());
         telemetry.addData("Intake Transfer Current", intakeTransfer.getCurrent());
+
+        telemetry.addLine("");
+//        telemetry.addData("RobotX", robot.x());
+//        telemetry.addData("RobotY", robot.y());
+//        telemetry.addData("RobotY", robot.heading());
 //        telemetry.addData("Flywheel Current", outtake.getCurrent());
 
         //DEBUG TELEMETRY
@@ -265,6 +272,12 @@ public class CompetitionDriveCode extends OpMode {
         //TELEMETRY
         if (DEBUG){
 
+            //these few telemetry items are used for calculating drift. To use these values properly, you must start in the bottom right corner
+            telemetry.addData("Robot X drift", robot.x()-initialRobotPos.x());    //start robot position at (0, 0) essentially
+            telemetry.addData("Robot Y drift", robot.y()-initialRobotPos.y());    //start robot position at (0, 0) essentially
+            telemetry.addData("Robot Heading drift (degrees)", Math.toDegrees(robot.heading()-initialRobotPos.heading()));
+
+            //other telemetry
             telemetry.addData("Robot X", robot.x());
             telemetry.addData("Robot Y", robot.y());
             telemetry.addData("Target Heading", autoAim.calculateLocalizedHeading(activeHive, robot));

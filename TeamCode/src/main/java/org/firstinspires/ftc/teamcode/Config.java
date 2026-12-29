@@ -15,7 +15,7 @@ import java.util.Set;
 
 @Configurable
 public class Config {
-    public static final boolean DEBUG = false; //set to false during comp for faster loop times
+    public static final boolean DEBUG = true; //set to false during comp for faster loop times
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 //                                       DRIVE TRAIN                                              //
 ////////////////////////////////////////////////////////////////////////////////////////////////////
