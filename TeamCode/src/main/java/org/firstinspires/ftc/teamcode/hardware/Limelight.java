@@ -225,6 +225,23 @@ public class Limelight {
         return Double.NaN;
     }
 
+    public double getFaceRatio(Alliance.Hive hive) {
+        if (hive == null) return Double.NaN;
+        double total = 0;
+        int count = 0;
+        for (TagObservation tag : tagObservations) {
+            if (!tag.isValid() || !hive.allTagIds.contains(tag.id)) continue;
+            double x = tag.robotPoseTargetSpace.getPosition().x;
+            double y = tag.robotPoseTargetSpace.getPosition().y;
+            double z = tag.robotPoseTargetSpace.getPosition().z;
+            double distance = Math.sqrt(x * x + y * y + z * z);
+            if (distance <= 0) continue;
+            total += Math.abs(z) / distance;
+            count++;
+        }
+        return count == 0 ? Double.NaN : total / count;
+    }
+
     //returns how the time between now and the last limelight result in milliseconds
     public double getResultStalenessMs() {
         if (finalResult == null) {

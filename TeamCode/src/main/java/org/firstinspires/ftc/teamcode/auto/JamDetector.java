@@ -51,7 +51,7 @@ public class JamDetector {
                     rightSpeed = Math.abs(frontRight.getVelocity());
                     boolean stuck = robotSpeed < 4 && leftSpeed < 400 && rightSpeed < 400;
                     if (!stuck) jamTimer.reset();
-                    if (jamTimer.milliseconds() > 1000) {
+                    if (jamTimer.milliseconds() > 500) {
                         jamCount++;
                         startBackUp(follower);
                         return false;
