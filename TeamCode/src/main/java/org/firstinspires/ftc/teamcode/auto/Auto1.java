@@ -35,9 +35,11 @@ public class Auto1 extends LinearOpMode {
     private static final long SHOT_SETTLE_MS = 400;
     private static final long SHOT_FINISH_MS = 250;
     private static final long FIRST_FLOWER_WEDGE_DELAY_MS = 300;
+    private static final long FLOWER_INTAKE_FINISH_MS = 1200;
+    private static final long RETURN_WEDGE_RAISE_DELAY_MS = 500;
     private static final double SETTLE_DISTANCE_IN = 1.5;
     private static final long SETTLE_TIMEOUT_MS = 1500;
-    private static final double REAR_SHOT_FLYWHEEL_VELOCITY = 1300;//1115
+    private static final double REAR_SHOT_FLYWHEEL_VELOCITY = 1250;//1115
     private static final double FIRST_FLOWER_CONTACT_X = 137;
     private static final double SECOND_FLOWER_CONTACT_Y = 5.5;
     private static final double FLOWER_PRESS_POWER = 0.25;
@@ -86,11 +88,11 @@ public class Auto1 extends LinearOpMode {
     private final Pose shootOneSegment1Target = poseFactory.of(87, 87, 0);
     private final Pose faceFlower = poseFactory.of(117, 95.1221, 1.9228);
     private final Pose faceFlowerSegment1Target = poseFactory.of(140.15, 96, 0);
-    private final Pose pushFlower = poseFactory.of(136.5, 96, 0);
+    private final Pose pushFlower = poseFactory.of(136.2, 96, 0);
     private final Pose pushFlowerSegment1Target = poseFactory.of(140.15, 96, 0);
-    private final Pose shiftFlower = poseFactory.of(136.5, 95, 0);
-    private final Pose backOffFlower = poseFactory.of(135.5, 96, 0);
-    private final Pose pushFlowerAgain = poseFactory.of(136.5, 96, 0);
+    private final Pose shiftFlower = poseFactory.of(136.2, 95, 0);
+    private final Pose backOffFlower = poseFactory.of(135.2, 96, 0);
+    private final Pose pushFlowerAgain = poseFactory.of(136.2, 96, 0);
     private final Pose pushFlowerAgainSegment1Target = poseFactory.of(140.15, 96, 0);
     private final Pose shootTwo = poseFactory.of(81, 8, -93.5035);
     private final Pose shootTwoControl1 = poseFactory.of(114.9576, 28.3121, 0);
@@ -137,7 +139,7 @@ public class Auto1 extends LinearOpMode {
                         follow(follower, faceFlower()),
                         sequential(
                                 waitMs(FIRST_FLOWER_WEDGE_DELAY_MS),
-                                instant(() -> intakeTransferController.flowerIntakeDown())
+                                instant(() -> intakeTransferController.lockFlowerIntakeDown())
                         )
                 ),
                 follow(follower, pushFlower()),
@@ -174,10 +176,14 @@ public class Auto1 extends LinearOpMode {
     private Command retryFirstTipFromFlower() {
         return sequential(
                 instant(shooter::clearBaseVelocity),
-                follow(follower, flowerToShootOne()),
-                waitMs(1000),
-                instant(() -> intakeTransferController.flowerIntakeUp()),
-                waitMs(200),
+                parallel(
+                        follow(follower, flowerToShootOne()),
+                        sequential(
+                                waitMs(RETURN_WEDGE_RAISE_DELAY_MS),
+                                instant(() -> intakeTransferController.lockFlowerIntakeUp())
+                        )
+                ),
+                waitMs(FLOWER_INTAKE_FINISH_MS),
                 shootFrontThenPark()
         );
     }
@@ -186,6 +192,7 @@ public class Auto1 extends LinearOpMode {
         return conditional(
                 () -> matchTimer.seconds() < LATEST_RETRY_START_SEC,
                 sequential(
+                        instant(() -> intakeTransferController.lockFlowerIntakeUp()),
                         instant(shooter::clearBaseVelocity),
                         follow(follower, rearToShootOne()),
                         shootFrontThenPark()
@@ -216,21 +223,14 @@ public class Auto1 extends LinearOpMode {
                     shooter.setBaseVelocity(REAR_SHOT_FLYWHEEL_VELOCITY);
                 }),
                 follow(follower, shootTwo()),
-                sequential(
-                        waitMs(1000),
-                        instant(() -> intakeTransferController.flowerIntakeUp())
-                ),
-                waitMs(200),
+                waitMs(FLOWER_INTAKE_FINISH_MS),
                 shootIfTipped(afterSecondShot(), retryFirstTipFromRear())
         );
     }
 
     private Command afterSecondShot() {
         return sequential(
-                sequential(
-                        waitMs(300),
-                        instant(() -> intakeTransferController.flowerIntakeDown())
-                ),
+                waitMs(300),
                 follow(follower, approachFlowerPollen()),
                 waitMs(150),
                 follow(follower, pickUpFlowerPollen()),
@@ -242,11 +242,7 @@ public class Auto1 extends LinearOpMode {
                 instant(this::relocalizeAtSecondFlower),
                 instant(() -> currentTargetHive = REAR_CELL),
                 follow(follower, shootThree()),
-                sequential(
-                        waitMs(1000),
-                        instant(() -> intakeTransferController.flowerIntakeUp())
-                ),
-                waitMs(200),
+                waitMs(FLOWER_INTAKE_FINISH_MS),
                 shootIfTipped(follow(follower, parkAtEnd()), follow(follower, parkAtEnd()))
         );
     }
@@ -272,7 +268,6 @@ public class Auto1 extends LinearOpMode {
                                 instant(() -> {
                                     shouldVisionRelocalize = false;
                                     currentTargetHive = null;
-                                    intakeTransferController.flowerIntakeUp();
                                 }),
                                 ifNotTipped
                         )
@@ -413,6 +408,7 @@ public class Auto1 extends LinearOpMode {
                 intakeTransferController.update();
 
                 telemetry.addData("first tip", firstTipStatus);
+                telemetry.addData("intake jams cleared", intakeTransferController.getJamCount());
                 telemetry.addData("hive", hiveStatus);
                 telemetry.addData("robot heading deg", Math.toDegrees(robot.heading()));
                 telemetry.addData("vision status", localizationController.getStatus());

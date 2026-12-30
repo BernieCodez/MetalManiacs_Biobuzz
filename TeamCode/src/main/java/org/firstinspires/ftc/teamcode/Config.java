@@ -30,7 +30,6 @@ public class Config {
 //                                     INTAKE/TRANSFER                                            //
 ////////////////////////////////////////////////////////////////////////////////////////////////////
     public static final String INTAKE_TRANSFER = "intakeTransfer";
-    public static final String INTAKE_TRANSFER2 = "intakeTransfer2";
 
     public static final double MAX_INTAKE_TRANSFER_POWER = 1; //Will adjust this later
     public static final double RAMP_RATE = 3; //how agressive intake should ramp: higher val = more agro | lower val = less agro
@@ -428,7 +427,6 @@ public class Config {
     public static final String PUSHBOT_ARM = "pushbotArm";
     public static final String[] MOTORS = {
             INTAKE_TRANSFER,
-            INTAKE_TRANSFER2,
             RIGHT_FLYWHEEL,
             LEFT_FLYWHEEL,
             FRONT_LEFT_WHEEL,

@@ -12,17 +12,32 @@ public class FlowerIntake {
     private Servo rightWedge;
     private Servo leftWedge;
     private boolean wedgeUp = true;
+    private boolean locked = false;
     public FlowerIntake(HardwareMap hardwareMap) {
         rightWedge = hardwareMap.get(Servo.class, RIGHT_WEDGE);
         leftWedge = hardwareMap.get(Servo.class, LEFT_WEDGE);
     }
 
-    public void down(){wedgeUp = false;}
+    public void down(){
+        if (!locked) wedgeUp = false;
+    }
 
-    public void up(){wedgeUp = true;}
+    public void up(){
+        if (!locked) wedgeUp = true;
+    }
+
+    public void lockDown(){
+        locked = true;
+        wedgeUp = false;
+    }
+
+    public void lockUp(){
+        locked = true;
+        wedgeUp = true;
+    }
 
     public void toggle(){
-        wedgeUp = !wedgeUp;
+        if (!locked) wedgeUp = !wedgeUp;
     }
     public void update(){
         rightWedge.setPosition(wedgeUp ? RIGHT_WEDGE_UP : RIGHT_WEDGE_DOWN);
