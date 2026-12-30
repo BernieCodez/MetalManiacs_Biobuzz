@@ -29,6 +29,7 @@
 
 package org.firstinspires.ftc.teamcode.test;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -66,7 +67,7 @@ import java.util.List;
  * Use Android Studio to Copy this Class, and Paste it into your team's code folder with a new name.
  * Remove or comment out the @Disabled line to add this OpMode to the Driver Station OpMode list.
  */
-@TeleOp(name = "Concept: AprilTag Localization", group = "Concept")
+@TeleOp(name = "Concept: AprilTag Localization Limelight", group = "Concept")
 public class ConceptAprilTagLocalizationLimelight extends LinearOpMode {
 
     private static final boolean USE_WEBCAM = true;  // true for webcam, false for phone camera
@@ -96,7 +97,7 @@ public class ConceptAprilTagLocalizationLimelight extends LinearOpMode {
      * to +/-90 degrees if it's vertical, or 180 degrees if it's upside-down.
      */
     private Position cameraPosition = new Position(DistanceUnit.INCH,
-            0, 3.75, 14.25, 0);
+            0, -3.75, 14.25, 0);
     private YawPitchRollAngles cameraOrientation = new YawPitchRollAngles(AngleUnit.DEGREES,
             0, -40, 0, 0);
 
@@ -248,10 +249,10 @@ public class ConceptAprilTagLocalizationLimelight extends LinearOpMode {
         // Step through the list of detections and display info for each one.
         for (AprilTagDetection detection : currentDetections) {
             if (detection instanceof AprilTagClusterDetection) {
-                AprilTagSingleDetection singleDet = (AprilTagSingleDetection) detection;
+                AprilTagClusterDetection clusterDet = (AprilTagClusterDetection) detection;
 
-                if (singleDet.metadata != null) {
-                    telemetry.addLine(String.format("\n==== (ID %d) %s", singleDet.id, singleDet.metadata.name));
+                if (clusterDet.metadata != null) {
+                    telemetry.addLine("\n==== (ID %d) %s"+ clusterDet.metadata.name);
                     telemetry.addLine(String.format("Robot XYZ %6.1f %6.1f %6.1f  (inch)",
                             detection.robotPose.getPosition().x,
                             detection.robotPose.getPosition().y,
@@ -261,8 +262,8 @@ public class ConceptAprilTagLocalizationLimelight extends LinearOpMode {
                             detection.robotPose.getOrientation().getRoll(AngleUnit.DEGREES),
                             detection.robotPose.getOrientation().getYaw(AngleUnit.DEGREES)));
                 } else {
-                    telemetry.addLine(String.format("\n==== (ID %d) Unknown", singleDet.id));
-                    telemetry.addLine(String.format("Center %6.0f %6.0f   (pixels)", singleDet.center.x, singleDet.center.y));
+                    telemetry.addLine(String.format("\n==== (ID %d) Unknown", 0));
+                    telemetry.addLine(String.format("Center %6.0f %6.0f   (pixels)"));
                 }
             }
         }   // end for() loop
