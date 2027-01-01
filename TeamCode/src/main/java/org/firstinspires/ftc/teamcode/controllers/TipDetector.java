@@ -16,6 +16,7 @@ public class TipDetector {
     private int seenVotes = 0;
     private int upVotes = 0;
     private int downVotes = 0;
+    private int downStreak = 0;
 
     public TipDetector(Limelight limelight) {
         this.limelight = limelight;
@@ -25,6 +26,7 @@ public class TipDetector {
         seenVotes = 0;
         upVotes = 0;
         downVotes = 0;
+        downStreak = 0;
         sampleTimer.reset();
     }
 
@@ -36,8 +38,13 @@ public class TipDetector {
         seenVotes++;
         double ratio = limelight.getFaceRatio(hive);
         if (Double.isNaN(ratio)) return;
-        if (ratio > UP_FACE_RATIO) upVotes++;
-        else downVotes++;
+        if (ratio > UP_FACE_RATIO) {
+            upVotes++;
+            downStreak = 0;
+        } else {
+            downVotes++;
+            downStreak++;
+        }
     }
 
     public boolean isSeen() {
@@ -45,7 +52,7 @@ public class TipDetector {
     }
 
     public boolean isStillUp() {
-        return upVotes >= MIN_VOTES && upVotes > downVotes;
+        return upVotes >= MIN_VOTES && upVotes > downVotes && downStreak < MIN_VOTES;
     }
 
     public String describe() {

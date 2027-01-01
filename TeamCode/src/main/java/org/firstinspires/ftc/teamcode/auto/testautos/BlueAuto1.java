@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.auto;
+package org.firstinspires.ftc.teamcode.auto.testautos;
 
 import static com.pedropathing.api.Paths.*;
 
@@ -12,7 +12,6 @@ import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.*;
-//©JavaDude
 import static com.pedropathing.ivy.groups.Groups.*;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -30,8 +29,8 @@ import org.firstinspires.ftc.teamcode.controllers.AutoAimController;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 
 @Disabled
-@Autonomous(name = "AhmedExampleAutoRed", group = "Autonomous")
-public class AhmedExampleAutoRed extends LinearOpMode {
+@Autonomous(name = "BlueAuto1", group = "Autonomous")
+public class BlueAuto1 extends LinearOpMode {
 
     private static final long AIM_MS = 700;
     private static final long SHOT_OPEN_MS = 250;
@@ -46,44 +45,57 @@ public class AhmedExampleAutoRed extends LinearOpMode {
     private Alliance.Hive currentTargetHive = null;
     private boolean shouldAutoAim = false;
 
-    private final Alliance.Hive FRONT_CELL = Alliance.RED.TOP;
-    private final Alliance.Hive REAR_CELL = Alliance.RED.BOTTOM;
+    private final Alliance.Hive FRONT_CELL = Alliance.BLUE.TOP;
+    private final Alliance.Hive REAR_CELL = Alliance.BLUE.BOTTOM;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(56.711, 3.6556, 90);
-    private final Pose shootOne = poseFactory.of(56.8452, 10.6196, 88.5424);
-    private final Pose pickUpPollen = poseFactory.of(9.4337, 9.728, -109.4413);
-    private final Pose pickUpPollenControl1 = poseFactory.of(5.3024, 48.7512, 0);
-    private final Pose pickUpPollenSegment1Target = poseFactory.of(6, 0, 0);
-    private final Pose shootTwo = poseFactory.of(57.2213, 126.3876, -88.9476);
-    private final Pose shootTwoControl1 = poseFactory.of(20, 68.009, 0);
-    private final Pose pickUpFlowerPollen = poseFactory.of(47.5932, 129.6679, 93.2861);
-    private final Pose pickUpFlowerPollenSegment1Target = poseFactory.of(47, 140, 0);
-    private final Pose shootThree = poseFactory.of(57.4936, 10.5959, 89.361);
-    private final Pose shootThreeControl1 = poseFactory.of(14.4503, 60.4959, 0);
-    private final Pose parkAtEnd = poseFactory.of(10.3602, 114.9048, 114.3165);
+    private final Pose start = poseFactory.of(87.289, 140.3444, 270);
+    private final Pose shootOne = poseFactory.of(87.1548, 133.3804, -91.4577);
+    private final Pose pickUpPollen = poseFactory.of(135.1522, 126.0691, 80.9757);
+    private final Pose pickUpPollenControl1 = poseFactory.of(131.9595, 88.2177, 0);
+    private final Pose pickUpPollenSegment1Target = poseFactory.of(138, 144, 0);
+    private final Pose pickUpPollen2 = poseFactory.of(135.0549, 140.0645, 90.3164);
+    private final Pose pickUpPollen2Segment1Target = poseFactory.of(135, 150, 0);
+    private final Pose shootTwo = poseFactory.of(84.435, 31.0886, 86.9016);
+    private final Pose shootTwoControl1 = poseFactory.of(90.8954, 112.0252, 0);
+    private final Pose shootTwoControl2 = poseFactory.of(140.0766, 21.794, 0);
+    private final Pose pickUpFlowerPollen = poseFactory.of(94.0631, 12.5743, -92.425);
+    private final Pose pickUpFlowerPollenSegment1Target = poseFactory.of(93.7, 4, 0);
+    private final Pose shootThree = poseFactory.of(84.237, 30.8644, 86.5373);
+    private final Pose pickUpFlowerPollen2 = poseFactory.of(131.3923, 98.6594, 5.8787);
+    private final Pose pickUpFlowerPollen2Control1 = poseFactory.of(114.0538, 25.2474, 0);
+    private final Pose pickUpFlowerPollen2Segment1Target = poseFactory.of(134.7, 99, 0);
+    private final Pose parkAtEnd = poseFactory.of(131.589, 21.4783, -89.854);
 
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
                 instant(() -> {
                     intakeTransferController.setPower(1);
+                    intakeTransferController.flowerIntakeUp();
                     outtakeController.close();
                 }),
                 instant(() -> currentTargetHive = FRONT_CELL),
                 follow(follower, shootOne()),
-                aimAndShoot(3),
+                aimAndShoot(4),
                 follow(follower, pickUpPollen()),
+                follow(follower, pickUpPollen2()),
                 waitMs(1500),
                 instant(() -> currentTargetHive = REAR_CELL),
                 follow(follower, shootTwo()),
                 aimAndShoot(4),
+                instant(() -> intakeTransferController.flowerIntakeDown()),
                 follow(follower, pickUpFlowerPollen()),
                 waitMs(1500),
+                instant(() -> intakeTransferController.flowerIntakeUp()),
                 instant(() -> currentTargetHive = REAR_CELL),
                 follow(follower, shootThree()),
                 aimAndShoot(4),
+                instant(() -> intakeTransferController.flowerIntakeDown()),
+                follow(follower, pickUpFlowerPollen2()),
+                waitMs(1500),
+                instant(() -> intakeTransferController.flowerIntakeUp()),
                 follow(follower, parkAtEnd())
         );
     }
@@ -158,15 +170,19 @@ public class AhmedExampleAutoRed extends LinearOpMode {
     }
 
     public Path shootOne() {
-        return line(start, shootOne).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(FRONT_CELL.pose)));
+        return line(start, shootOne).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(FRONT_CELL.pose).reverse()));
     }
 
     public Path pickUpPollen() {
         return curve(shootOne, pickUpPollenControl1, pickUpPollen).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(pickUpPollenSegment1Target)));
     }
 
+    public Path pickUpPollen2() {
+        return line(pickUpPollen, pickUpPollen2).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(pickUpPollen2Segment1Target)));
+    }
+
     public Path shootTwo() {
-        return curve(pickUpPollen, shootTwoControl1, shootTwo).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(REAR_CELL.pose)));
+        return curve(pickUpPollen2, shootTwoControl1, shootTwoControl2, shootTwo).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(REAR_CELL.pose).reverse()));
     }
 
     public Path pickUpFlowerPollen() {
@@ -174,10 +190,14 @@ public class AhmedExampleAutoRed extends LinearOpMode {
     }
 
     public Path shootThree() {
-        return curve(pickUpFlowerPollen, shootThreeControl1, shootThree).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(REAR_CELL.pose)));
+        return line(pickUpFlowerPollen, shootThree).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(REAR_CELL.pose).reverse()));
+    }
+
+    public Path pickUpFlowerPollen2() {
+        return curve(shootThree, pickUpFlowerPollen2Control1, pickUpFlowerPollen2).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(pickUpFlowerPollen2Segment1Target)));
     }
 
     public Path parkAtEnd() {
-        return line(shootThree, parkAtEnd).tangent();
+        return line(pickUpFlowerPollen2, parkAtEnd).tangent();
     }
 }

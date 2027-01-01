@@ -1,7 +1,8 @@
-package org.firstinspires.ftc.teamcode.auto;
+package org.firstinspires.ftc.teamcode.auto.testautos;
 
 import static com.pedropathing.api.Paths.*;
 
+import org.firstinspires.ftc.teamcode.auto.JamDetector;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;

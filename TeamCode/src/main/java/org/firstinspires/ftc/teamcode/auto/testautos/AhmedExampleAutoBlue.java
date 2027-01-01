@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.auto;
+package org.firstinspires.ftc.teamcode.auto.testautos;
 
 import static com.pedropathing.api.Paths.*;
 
@@ -12,6 +12,7 @@ import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.*;
+//©JavaDude
 import static com.pedropathing.ivy.groups.Groups.*;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -29,8 +30,8 @@ import org.firstinspires.ftc.teamcode.controllers.AutoAimController;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 
 @Disabled
-@Autonomous(name = "BlueAuto3", group = "Autonomous")
-public class BlueAuto3 extends LinearOpMode {
+@Autonomous(name = "AhmedExampleAutoBlue", group = "Autonomous")
+public class AhmedExampleAutoBlue extends LinearOpMode {
 
     private static final long AIM_MS = 700;
     private static final long SHOT_OPEN_MS = 250;
@@ -61,29 +62,26 @@ public class BlueAuto3 extends LinearOpMode {
     private final Pose pickUpFlowerPollenSegment1Target = poseFactory.of(97, 4, 0);
     private final Pose shootThree = poseFactory.of(86.5064, 133.4041, -90.639);
     private final Pose shootThreeControl1 = poseFactory.of(129.5497, 83.5041, 0);
-    private final Pose parkAtEnd = poseFactory.of(134.4141, 47.3126, -60.9);
+    private final Pose parkAtEnd = poseFactory.of(133.6398, 29.0952, -65.6835);
 
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
                 instant(() -> {
                     intakeTransferController.setPower(1);
-                    intakeTransferController.flowerIntakeUp();
                     outtakeController.close();
                 }),
                 instant(() -> currentTargetHive = FRONT_CELL),
                 follow(follower, shootOne()),
-                aimAndShoot(4),
+                aimAndShoot(3),
                 follow(follower, pickUpPollen()),
                 waitMs(1500),
                 instant(() -> currentTargetHive = REAR_CELL),
                 follow(follower, shootTwo()),
                 aimAndShoot(4),
-                instant(() -> intakeTransferController.flowerIntakeDown()),
                 follow(follower, pickUpFlowerPollen()),
                 waitMs(1500),
-                instant(() -> intakeTransferController.flowerIntakeUp()),
-                instant(() -> currentTargetHive = FRONT_CELL),
+                instant(() -> currentTargetHive = REAR_CELL),
                 follow(follower, shootThree()),
                 aimAndShoot(4),
                 follow(follower, parkAtEnd())
@@ -160,7 +158,7 @@ public class BlueAuto3 extends LinearOpMode {
     }
 
     public Path shootOne() {
-        return line(start, shootOne).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(FRONT_CELL.pose).reverse()));
+        return line(start, shootOne).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(FRONT_CELL.pose)));
     }
 
     public Path pickUpPollen() {
@@ -168,7 +166,7 @@ public class BlueAuto3 extends LinearOpMode {
     }
 
     public Path shootTwo() {
-        return curve(pickUpPollen, shootTwoControl1, shootTwo).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(REAR_CELL.pose).reverse()));
+        return curve(pickUpPollen, shootTwoControl1, shootTwo).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(REAR_CELL.pose)));
     }
 
     public Path pickUpFlowerPollen() {
@@ -176,7 +174,7 @@ public class BlueAuto3 extends LinearOpMode {
     }
 
     public Path shootThree() {
-        return curve(pickUpFlowerPollen, shootThreeControl1, shootThree).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(FRONT_CELL.pose).reverse()));
+        return curve(pickUpFlowerPollen, shootThreeControl1, shootThree).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(REAR_CELL.pose)));
     }
 
     public Path parkAtEnd() {

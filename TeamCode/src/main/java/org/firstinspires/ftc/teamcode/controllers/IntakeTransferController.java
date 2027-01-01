@@ -160,6 +160,10 @@ public class IntakeTransferController {
         flowerIntake.lockDown();
     }
 
+    public void setFlowerIntakePressing(boolean pressing){
+        flowerIntake.setPressing(pressing);
+    }
+
     public void lockFlowerIntakeUp(){
         flowerIntake.lockUp();
     }

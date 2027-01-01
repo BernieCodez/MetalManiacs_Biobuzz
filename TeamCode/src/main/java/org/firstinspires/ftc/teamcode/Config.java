@@ -15,7 +15,7 @@ import java.util.Set;
 
 @Configurable
 public class Config {
-    public static final boolean DEBUG = false; //set to false during comp for faster loop times
+    public static final boolean DEBUG = true; //set to false during comp for faster loop times
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 //                                       DRIVE TRAIN                                              //
 ////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -83,9 +83,10 @@ public class Config {
     public static final String RIGHT_WEDGE = "rightWedge";
     public static final String LEFT_WEDGE = "leftWedge";
     public static final double RIGHT_WEDGE_UP = 0.15;
-    public static final double RIGHT_WEDGE_DOWN = 0.6;
+    public static final double RIGHT_WEDGE_DOWN = 0.59;
     public static final double LEFT_WEDGE_UP = 0.57;
-    public static final double LEFT_WEDGE_DOWN = 0.11;
+    public static final double LEFT_WEDGE_DOWN = 0.10;
+    public static final double WEDGE_PRESS_AMOUNT = 0.04;
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 //                                      LOCALIZATION                                              //
 ////////////////////////////////////////////////////////////////////////////////////////////////////

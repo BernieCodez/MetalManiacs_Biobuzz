@@ -9,7 +9,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 @TeleOp(name = "Run Chassis Full Power", group = "B - Test")
 public class RunChassisFullPower extends LinearOpMode {
     private DcMotor frontLeft, frontRight, backLeft, backRight;
-    private double power = 0.1;
+    private double power = 0.3;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -27,7 +27,7 @@ public class RunChassisFullPower extends LinearOpMode {
         while (opModeIsActive()) {
             frontLeft.setPower(power);
             frontRight.setPower(power);
-            backLeft.setPower(power);
+            backLeft.setPower(0.5);
             backRight.setPower(power);
         }
     }
